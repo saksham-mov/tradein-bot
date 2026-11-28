@@ -1,0 +1,6 @@
+{
+  "name": "BTC Paper Lab",
+  "description": "Live BTCUSDT market-data paper-trading simulator with Z-score mean-reversion controls, execution tape, and local latency telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

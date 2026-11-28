@@ -1,0 +1,11 @@
+numpy>=2.1
+pandas>=2.2
+scipy>=1.14
+scikit-learn>=1.5
+statsmodels>=0.14
+lightgbm>=4.5
+arch>=9.0
+pyarrow>=26
+requests>=2.32
+pytest>=9
+websockets>=12.0

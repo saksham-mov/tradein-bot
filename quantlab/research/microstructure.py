@@ -209,3 +209,65 @@ def hawkes_intensity_series(t: np.ndarray, mu: float, alpha: float, beta: float,
             s += np.exp(-beta * (gt - t[i]))
         out[k] = mu + alpha * s
     return out
+
+
+def book_ofi(book: pd.DataFrame) -> dict:
+    """Cont-Kukanov-Stoikov (2014) L1 Order-Flow Imbalance regressed on mid-price move.
+
+    e_n = I{b_n>=b_{n-1}}*B_n - I{b_n<=b_{n-1}}*B_{n-1}
+        - I{a_n<=a_{n-1}}*A_n + I{a_n>=a_{n-1}}*A_{n-1}
+    dm = lambda_ofi * e_n + eps
+    """
+    b = pd.to_numeric(book["bid"], errors="coerce").to_numpy(float)
+    a = pd.to_numeric(book["ask"], errors="coerce").to_numpy(float)
+    B = pd.to_numeric(book["bid_qty"], errors="coerce").to_numpy(float)
+    A = pd.to_numeric(book["ask_qty"], errors="coerce").to_numpy(float)
+    if len(b) < 30:
+        return {"lambda_ofi": float("nan"), "t": float("nan"), "r2": float("nan"), "n": len(b)}
+
+    db_up = (b[1:] >= b[:-1]).astype(float)
+    db_dn = (b[1:] <= b[:-1]).astype(float)
+    da_dn = (a[1:] <= a[:-1]).astype(float)
+    da_up = (a[1:] >= a[:-1]).astype(float)
+    e = (db_up * B[1:] - db_dn * B[:-1]) - (da_dn * A[1:] - da_up * A[:-1])
+    mid = 0.5 * (b + a)
+    dm = np.diff(mid)
+
+    mask = np.isfinite(e) & np.isfinite(dm)
+    e, dm = e[mask], dm[mask]
+    n = len(e)
+    if n < 30 or np.var(e, ddof=1) <= 0:
+        return {"lambda_ofi": float("nan"), "t": float("nan"), "r2": float("nan"), "n": n}
+
+    lam = float(np.cov(dm, e, ddof=1)[0, 1] / np.var(e, ddof=1))
+    alpha = float(np.mean(dm) - lam * np.mean(e))
+    resid = dm - (alpha + lam * e)
+    ss_tot = float(np.sum((dm - np.mean(dm)) ** 2))
+    ss_res = float(np.sum(resid ** 2))
+    r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else float("nan")
+    se = np.sqrt(np.sum(resid ** 2) / max(1, n - 2) / np.sum((e - np.mean(e)) ** 2))
+    t = float(lam / se) if se > 0 else float("nan")
+    return {"lambda_ofi": lam, "t": t, "r2": float(r2), "n": int(n)}
+
+
+def fit_hawkes_100ms_buckets(ts_ms: np.ndarray, max_events: int = 8000) -> dict:
+    """Honest Hawkes MLE on 100ms active buckets (avoids raw ms degeneracy & 1s saturation)."""
+    arr = np.sort(np.asarray(ts_ms, float))
+    if len(arr) < 50:
+        return {"mu": float("nan"), "alpha": float("nan"), "beta": float("nan"),
+                "branching_ratio": float("nan"), "half_life_s": float("nan"), "n_events": len(arr)}
+    # Discretize into unique active 100ms bins in seconds from t0
+    bins_s = np.unique(np.floor((arr - arr[0]) / 100.0)) * 0.1
+    if len(bins_s) > max_events:
+        bins_s = bins_s[:max_events]
+    res = fit_hawkes(bins_s, T=float(bins_s[-1] + 0.1))
+    beta = max(1e-6, res.get("beta", 1.0))
+    res["half_life_s"] = float(np.log(2.0) / beta)
+    return res
+
+
+def vpin_governor(vpin_history: pd.Series, window: int = 100, pct: float = 90.0) -> pd.Series:
+    """True when VPIN exceeds its rolling 90th percentile (toxicity widening trigger)."""
+    thresh = vpin_history.rolling(window, min_periods=20).quantile(pct / 100.0)
+    return (vpin_history > thresh).fillna(False)
+

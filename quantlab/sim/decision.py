@@ -102,27 +102,39 @@ def expected_value(p: float, W: float, L: float, C: float) -> float:
     return float(p * W - (1.0 - p) * L - C)
 
 
-def round_trip_cost(market: str) -> float:
+def round_trip_cost(market: str, costs_override: dict | None = None) -> float:
     """C = full round trip in return terms: 2 x one-way linear rate."""
-    c = config.MARKETS[market]["costs"]
-    one_way = (c["taker_fee_bp"] + c["half_spread_bp"] + c["slippage_fixed_bp"]) / 1e4
-    return 2.0 * one_way
+    from .costs import round_trip_cost_rate
+    c = {**config.MARKETS[market]["costs"], **(costs_override or {})}
+    return round_trip_cost_rate(mult=1.0, costs=c)
 
 
 class DecisionEngine:
-    """Evaluates candidate strategies and produces ONE autonomous decision."""
+    """Evaluates candidate strategies and produces ONE autonomous decision
+    with anti-churn hysteresis, minimum holding time, and strict EV gating."""
 
     def __init__(self, market: str, model_adapter, risk, tracker: OutcomeTracker,
-                 theta: float = 0.08, ev_margin: float = 0.0005,
+                 theta: float = 0.08, exit_theta: float = 0.02,
+                 ev_margin: float = 0.0005, min_hold_bars: int = 6,
+                 max_changes_per_24h: int = 2,
+                 blocked_regimes: set[str] | None = None,
                  max_frac: float | None = None):
         self.market = market
         self.model = model_adapter          # .features(bar,state) -> X row
         self.risk = risk                    # RiskEngine with veto power
         self.tracker = tracker
-        self.theta = theta
-        self.ev_margin = ev_margin
+        self.theta = float(theta)           # entry threshold |p - 0.5| >= theta
+        self.exit_theta = float(min(exit_theta, theta))  # exit hysteresis band
+        self.ev_margin = float(ev_margin)
+        self.min_hold_bars = int(max(0, min_hold_bars))
+        self.max_changes_per_24h = int(max(1, max_changes_per_24h))
+        self.blocked_regimes = set(blocked_regimes or set())
         self.max_frac = max_frac or config.RISK["max_position_frac"]
         self.last_event_ts = None
+        self.current_dir: str | None = None     # "LONG" | "SHORT" | None
+        self.bars_in_position: int = 0
+        self.change_bar_indices: list[int] = []
+        self._bar_counter: int = 0
 
     # ------------------------------------------------------------------
     def on_event(self, event: MarketEvent, now_utc: pd.Timestamp,
@@ -155,6 +167,9 @@ class DecisionEngine:
             d.processing_ms = (time.perf_counter_ns() - t0) / 1e6
             return d
         self.last_event_ts = event.event_ts_ms
+        self._bar_counter += 1
+        if self.current_dir is not None:
+            self.bars_in_position += 1
 
         # -- features + regime + forecast (model adapter owns this compute)
         try:
@@ -167,6 +182,63 @@ class DecisionEngine:
             d.processing_ms = (time.perf_counter_ns() - t0) / 1e6
             return d
         d.prob_up, d.uncertainty, d.regime = float(prob_up), float(unc), regime
+
+        # -- regime filter: block new entries in known negative-IC regimes
+        regime_blocked = regime is not None and regime in self.blocked_regimes
+        if regime_blocked:
+            reasons.append(f"REGIME_BLOCKED({regime})")
+
+        # -- churn cap check (rolling 24 bars)
+        self.change_bar_indices = [b for b in self.change_bar_indices
+                                   if self._bar_counter - b <= 24]
+        churn_capped = len(self.change_bar_indices) >= self.max_changes_per_24h
+
+        # -- hysteresis when already holding a position
+        if self.current_dir is not None:
+            p_edge = prob_up - 0.5 if self.current_dir == "LONG" else 0.5 - prob_up
+            if self.bars_in_position < self.min_hold_bars:
+                d.decision = "HOLD"
+                d.target_frac = self.max_frac if self.current_dir == "LONG" else -self.max_frac
+                d.reasons.append(f"MIN_HOLD({self.bars_in_position}/{self.min_hold_bars})")
+                d.decision_ts_ms = int(time.time() * 1000)
+                d.processing_ms = (time.perf_counter_ns() - t0) / 1e6
+                d.decision_latency_ms = float(d.decision_ts_ms - d.arrival_ts_ms)
+                return d
+            if p_edge > self.exit_theta:
+                d.decision = "HOLD"
+                d.target_frac = self.max_frac if self.current_dir == "LONG" else -self.max_frac
+                d.reasons.append(f"HYSTERESIS_HOLD(edge={p_edge:.3f}>exit_theta={self.exit_theta:.3f})")
+                d.decision_ts_ms = int(time.time() * 1000)
+                d.processing_ms = (time.perf_counter_ns() - t0) / 1e6
+                d.decision_latency_ms = float(d.decision_ts_ms - d.arrival_ts_ms)
+                return d
+            # exit to flat when signal decays below exit_theta
+            if not churn_capped:
+                self.current_dir = None
+                self.bars_in_position = 0
+                self.change_bar_indices.append(self._bar_counter)
+                d.decision = "NO SIGNAL"
+                d.target_frac = 0.0
+                d.reasons.append(f"HYSTERESIS_EXIT(edge={p_edge:.3f}<=exit_theta={self.exit_theta:.3f})")
+                d.decision_ts_ms = int(time.time() * 1000)
+                d.processing_ms = (time.perf_counter_ns() - t0) / 1e6
+                d.decision_latency_ms = float(d.decision_ts_ms - d.arrival_ts_ms)
+                return d
+
+        if regime_blocked:
+            d.decision = "NO SIGNAL"
+            d.decision_ts_ms = int(time.time() * 1000)
+            d.processing_ms = (time.perf_counter_ns() - t0) / 1e6
+            d.decision_latency_ms = float(d.decision_ts_ms - d.arrival_ts_ms)
+            return d
+
+        if churn_capped:
+            d.decision = "NO SIGNAL"
+            d.reasons.append(f"CHURN_CAP({len(self.change_bar_indices)}/{self.max_changes_per_24h} in 24b)")
+            d.decision_ts_ms = int(time.time() * 1000)
+            d.processing_ms = (time.perf_counter_ns() - t0) / 1e6
+            d.decision_latency_ms = float(d.decision_ts_ms - d.arrival_ts_ms)
+            return d
 
         # -- candidate strategies evaluated by NET expected value
         candidates = self.model.candidates(prob_up, event.bar, regime, reasons)
@@ -181,17 +253,18 @@ class DecisionEngine:
                 reasons.append(f"{c['name']}:W/L_unavailable")
                 continue
             C = round_trip_cost(self.market)
+            gross_ev = p * W - (1.0 - p) * L
             ev = expected_value(p, W, L, C)
             reasons.append(f"{c['name']}:EV={ev:.5f}")
             if best is None or ev > best["ev"]:
-                best = {**c, "ev": ev, "p": p, "W": W, "L": L, "C": C}
+                best = {**c, "ev": ev, "gross_ev": gross_ev, "p": p, "W": W, "L": L, "C": C}
 
         if best is None or not np.isfinite(best.get("ev", float("nan"))):
             d.decision = "NO SIGNAL"
             d.reasons.append("no candidate with estimable EV")
-        elif best["ev"] <= self.ev_margin:
+        elif best["gross_ev"] <= best["C"] or best["ev"] <= self.ev_margin:
             d.decision = "NO SIGNAL"
-            d.reasons.append(f"EV {best['ev']:.5f} <= margin {self.ev_margin:.5f}")
+            d.reasons.append(f"EV {best['ev']:.5f} <= margin {self.ev_margin:.5f} (C={best['C']:.5f})")
         elif abs(best["p"] - 0.5) < self.theta:
             d.decision = "NO SIGNAL"
             d.reasons.append(f"|p-0.5| below theta {self.theta}")
@@ -216,6 +289,9 @@ class DecisionEngine:
                 d.reasons.append("risk veto")
             else:
                 d.decision = "BUY" if direction == "LONG" else "SELL"
+                self.current_dir = direction
+                self.bars_in_position = 0
+                self.change_bar_indices.append(self._bar_counter)
                 d.reasons.append(f"W={best['W']:.4f},L={best['L']:.4f},C={best['C']:.4f}")
 
         # -- latency audit (wall clock)

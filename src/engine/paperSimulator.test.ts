@@ -31,6 +31,7 @@ test('opens simulated long entry when Z-score <= -entryZ and spread is within ca
   const sim = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'zscore',
+    harshEdgeGate: false,
     paperBudget: 50,
     tradeSize: 10,
     entryZ: 1.8,
@@ -60,6 +61,7 @@ test('skips entry when spread exceeds maxSpreadBps', () => {
   const sim = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'zscore',
+    harshEdgeGate: false,
     maxSpreadBps: 5,
     entryZ: 1.5,
   });
@@ -80,6 +82,7 @@ test('closes position on Z-score recovery and accounts for fees and slippage', (
   const sim = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'zscore',
+    harshEdgeGate: false,
     paperBudget: 100,
     tradeSize: 20,
     entryZ: 1.5,
@@ -115,6 +118,7 @@ test('closes position on per-trade take profit and stop loss limits', () => {
   const simTp = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'zscore',
+    harshEdgeGate: false,
     paperBudget: 100,
     tradeSize: 50,
     entryZ: 1.5,
@@ -139,6 +143,7 @@ test('closes position on per-trade take profit and stop loss limits', () => {
   const simSl = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'zscore',
+    harshEdgeGate: false,
     paperBudget: 100,
     tradeSize: 50,
     entryZ: 1.5,
@@ -164,6 +169,7 @@ test('supports bidirectional Short entries, profits on price drop, and respects 
   const sim = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'zscore',
+    harshEdgeGate: false,
     directionMode: 'both',
     paperBudget: 100,
     tradeSize: 50,

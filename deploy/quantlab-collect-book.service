@@ -1,0 +1,16 @@
+[Unit]
+Description=QuantLab X Binance L2 Order-Book & Trade Collector (Paper-Only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/quantlab
+ExecStart=/path/to/quantlab/.venv/bin/python scripts/collect_book.py --symbol btcusdt
+Restart=always
+RestartSec=10
+StandardOutput=append:/path/to/quantlab/results/collect_book.out.log
+StandardError=append:/path/to/quantlab/results/collect_book.err.log
+
+[Install]
+WantedBy=multi-user.target

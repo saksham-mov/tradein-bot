@@ -437,7 +437,11 @@ export function LiveCharts({
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
-              {isZMode ? 'Rolling Z-score oscillator' : 'HFT microstructure alpha'}
+              {isZMode
+                ? 'Rolling Z-score oscillator'
+                : strategyMode === 's1_tsmom' || strategyMode === 'vol_mom'
+                  ? 'Vol-Targeted Momentum S1 weight'
+                  : 'Quant microstructure alpha'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {isZMode
@@ -445,8 +449,10 @@ export function LiveCharts({
                   ? `Z-score ${hoveredPoint.zscore.toFixed(3)}`
                   : `Entry <= -${entryZ.toFixed(1)} · Exit >= ${exitZ.toFixed(1)}`
                 : hoveredPoint && hoveredPoint.alpha !== null
-                  ? `Alpha ${hoveredPoint.alpha.toFixed(3)}`
-                  : `Entry >= ${hftEntryAlpha.toFixed(2)} · Exit <= ${hftExitAlpha.toFixed(2)}`}
+                  ? `${strategyMode === 's1_tsmom' || strategyMode === 'vol_mom' ? 'Weight' : 'Alpha'} ${hoveredPoint.alpha.toFixed(3)}`
+                  : strategyMode === 's1_tsmom' || strategyMode === 'vol_mom'
+                    ? 'Long >= +0.25 · Short <= -0.25 · Exit ±0.05 (20% Cap)'
+                    : `Entry >= ${hftEntryAlpha.toFixed(2)} · Exit <= ${hftExitAlpha.toFixed(2)}`}
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-600">
@@ -466,7 +472,9 @@ export function LiveCharts({
             <div className="absolute inset-0 flex items-center justify-center text-xs text-slate-500 text-center px-4">
               {isZMode
                 ? 'Z-score plots automatically once 30 real trade observations are collected.'
-                : 'Microstructure alpha plots as soon as live book and trade ticks arrive.'}
+                : strategyMode === 's1_tsmom' || strategyMode === 'vol_mom'
+                  ? 'Vol-Targeted Momentum S1 plots after 24 real trade returns arrive.'
+                  : 'Quant microstructure alpha plots as soon as live book and trade ticks arrive.'}
             </div>
           ) : null}
           <canvas

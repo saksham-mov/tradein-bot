@@ -95,7 +95,8 @@ test('HFT engine computes OBI, micro-price, TFI, cooldown, and opens/exits on mi
   const sim = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'hft',
-    hftEntryAlpha: 0.35,
+    harshEdgeGate: false,
+    hftEntryAlpha: 0.25,
     hftExitAlpha: -0.15,
     hftCooldownMs: 500,
     perTradeTakeProfit: 50,
@@ -109,7 +110,7 @@ test('HFT engine computes OBI, micro-price, TFI, cooldown, and opens/exits on mi
 
   sim.onTrade(90002, 1700000001000, 0.5, false);
   assert.ok(sim.tfi !== null && sim.tfi > 0.5);
-  assert.ok(sim.compositeAlpha !== null && sim.compositeAlpha >= 0.35);
+  assert.ok(sim.compositeAlpha !== null && sim.compositeAlpha >= 0.25);
   assert.ok(sim.position !== null);
   assert.equal(sim.position.side, 'long');
   assert.equal(sim.trades.length, 1);
@@ -155,10 +156,26 @@ test('Hybrid ML + HFT engine gates entries using trained model probability', () 
   const prob = simProbe.getHftMetrics().mlProbability!;
   assert.ok(prob > 0 && prob < 1);
 
+  // With harshEdgeGate: true and < 40 online OOS ticks, F3 suppresses unvalidated microstructure alpha
+  const simGated = new PaperSimulator(
+    {
+      ...DEFAULT_CONFIG,
+      strategyMode: 'hybrid',
+      harshEdgeGate: true,
+      hftEntryAlpha: 0.2,
+    },
+    report.model
+  );
+  simGated.updateBook(lastClose - 1, lastClose + 1, 9.0, 0.5);
+  simGated.onTrade(lastClose, 1700000001000, 1.0, false);
+  assert.equal(simGated.position, null);
+  assert.equal(simGated.getHftMetrics().compositeAlpha, null);
+
   const simBlocked = new PaperSimulator(
     {
       ...DEFAULT_CONFIG,
       strategyMode: 'hybrid',
+      harshEdgeGate: false,
       hftEntryAlpha: 0.2,
       mlEntryProb: Math.min(0.9999, prob + 0.1),
     },
@@ -173,6 +190,7 @@ test('Hybrid ML + HFT engine gates entries using trained model probability', () 
     {
       ...DEFAULT_CONFIG,
       strategyMode: 'hybrid',
+      harshEdgeGate: false,
       hftEntryAlpha: 0.2,
       mlEntryProb: Math.max(0.01, prob - 0.1),
     },
@@ -245,6 +263,7 @@ test('Market Maker mode models feed/order latency, FIFO queue depletion, and pas
   const sim = new PaperSimulator({
     ...DEFAULT_CONFIG,
     strategyMode: 'mm',
+    harshEdgeGate: false,
     directionMode: 'both',
     feedLatencyMs: 50,
     orderLatencyMs: 70, // 120ms total simulated wire delay

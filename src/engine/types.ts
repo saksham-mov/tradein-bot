@@ -1,6 +1,6 @@
 export type FeedSource = 'binance';
 
-export type StrategyMode = 'zscore' | 'hft' | 'hybrid' | 'mm';
+export type StrategyMode = 's1_tsmom' | 'vol_mom' | 'hybrid' | 'zscore' | 'hft' | 'mm';
 
 export type TradeDirectionMode = 'both' | 'long' | 'short';
 
@@ -62,6 +62,12 @@ export interface SimulatorConfig {
   maxSpreadBps: number;
   feeBps: number;
   slippageBps: number;
+  harshEdgeGate: boolean;
+  minHoldMs: number;
+  maxTradesPerMin: number;
+  vpinToxicityCap: number;
+  pessimisticMakerMode?: boolean;
+  adverseSelectionHaircutFrac?: number;
 }
 
 export interface Position {
@@ -124,10 +130,38 @@ export interface HftMetrics {
   compositeAlpha: number | null;
   onlineMlProb: number | null;
   onlineSamples: number;
+  onlineOosIc: number | null;
+  onlineIcLower95: number | null;
+  alphaSignificant: boolean;
   mlProbability: number | null;
   decisionLatencyUs: number | null;
   signalsEvaluated: number;
   cooldownSkips: number;
+  kyleLambda: number | null;
+  kyleTStat: number | null;
+  vpin: number | null;
+  bookOfi: number | null;
+  kalmanZ: number | null;
+  evBps: number | null;
+  roundTripCostBps: number | null;
+  regimeLabel: string;
+  harshGateStatus: string;
+  churnBlocks: number;
+  toxicityBlocks: number;
+  ofiLambda: number | null;
+  ofiTStat: number | null;
+  ofiR2: number | null;
+  vpinP90: number | null;
+  hawkesLambda: number | null;
+  hawkesBranching: number | null;
+  hawkesBurst: boolean;
+  hmmQuietProb: number | null;
+  ouHalfLife: number | null;
+  ouAdfT: number | null;
+  asReservationPrice: number | null;
+  asOptimalHalfSpread: number | null;
+  kellyFraction: number | null;
+  circuitBreakerActive: boolean;
   queueAndOms: QueueAndOmsStats;
 }
 
@@ -214,6 +248,57 @@ export interface TrainedTreeNode {
   prob?: number;
 }
 
+export interface QuantLabGateDetail {
+  id: string;
+  label: string;
+  pass: boolean;
+  summary: string;
+}
+
+export interface CostSensitivityRow {
+  multiplier: number;
+  returnPct: number;
+  sharpe: number;
+  nTrades: number;
+}
+
+export interface HoldoutEvalResult {
+  evaluatedAtIso: string;
+  holdoutBars: number;
+  startIso: string;
+  endIso: string;
+  rocAuc: number;
+  returnPct: number;
+  buyHoldPct: number;
+  sharpe: number;
+  nTrades: number;
+}
+
+export interface QuantLabValidationReport {
+  verdict: 'PROMISING RESEARCH RESULT' | 'NO DEMONSTRATED EDGE' | 'INSUFFICIENT DATA';
+  nGatesPassed: number;
+  nGatesTotal: number;
+  familySize: number;
+  trialsCounted: number;
+  meanIc: number;
+  nwTStat: number;
+  nwPValue: number;
+  bhRejected: boolean;
+  dsrProb: number;
+  pbo: number;
+  ece: number;
+  worstBaselineName: string;
+  worstBaselineDmP: number;
+  icByRegime: Record<'low_vol' | 'mid_vol' | 'high_vol', number>;
+  negativeRegimes: string[];
+  gates: QuantLabGateDetail[];
+  costSensitivity: CostSensitivityRow[];
+  holdoutLockedBars: number;
+  holdoutResult?: HoldoutEvalResult;
+  evidenceLevel?: 'L1' | 'L2' | 'L3' | 'L4';
+  bootstrapSharpeCi?: [number, number];
+}
+
 export interface TrainedMlModel {
   modelType: MlModelType;
   interval: MlInterval;
@@ -224,6 +309,8 @@ export interface TrainedMlModel {
   bias?: number;
   stumps?: TrainedStump[];
   forest?: TrainedTreeNode[];
+  calibrator?: { thresholds: number[]; values: number[] } | null;
+  negativeRegimes?: string[];
   seedBars: OhlcvBar[];
 }
 
@@ -258,5 +345,6 @@ export interface MlTrainingReport {
   shortTrades: number;
   equityCurve: BacktestEquityPoint[];
   featureImportances: FeatureImportance[];
+  quantlab?: QuantLabValidationReport;
   model: TrainedMlModel;
 }

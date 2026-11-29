@@ -15,7 +15,7 @@ interface PersonalSetupBarProps {
   mlAutoStatus: 'loading' | 'ready' | 'error';
   mlAutoProgress: { pct: number; message: string };
   onSetSimpleParams: (amount: number, targetProfit: number, stopLossPositive: number) => void;
-  onChangeConfig: (key: keyof SimulatorConfig, value: number) => void;
+  onChangeConfig: (key: keyof SimulatorConfig, value: number | boolean) => void;
   onChangeStrategyMode: (mode: StrategyMode) => void;
   onChangeDirectionMode: (direction: TradeDirectionMode) => void;
   onOpenMlLab: () => void;
@@ -54,14 +54,20 @@ export function PersonalSetupBar({
   const targetProfit = config.targetProfit;
   const stopLossAmount = Math.abs(config.stopLoss);
 
+  const isExperimentalMode = config.strategyMode !== 's1_tsmom';
+
   const engineLabel =
-    config.strategyMode === 'mm'
-      ? 'Market Maker (Queue + Latency)'
-      : config.strategyMode === 'hft'
-        ? 'HFT Microstructure (Long & Short)'
-        : config.strategyMode === 'hybrid'
-          ? 'Auto 10Y AI + HFT Hybrid (Long & Short)'
-          : 'Z-Score Reversion (Long & Short)';
+    config.strategyMode === 's1_tsmom'
+      ? 'S1 Daily Vol-Targeted TSMOM (20% Cap · Default)'
+      : config.strategyMode === 'mm'
+        ? 'Experimental Sim-Only: Market Maker (Negative EV)'
+        : config.strategyMode === 'vol_mom'
+          ? 'Experimental Sim-Only: Tick Vol-Momentum (Negative EV)'
+          : config.strategyMode === 'hft'
+            ? 'Experimental Sim-Only: Microstructure L2 Alpha (Negative EV)'
+            : config.strategyMode === 'hybrid'
+              ? 'Experimental Sim-Only: Auto 10Y AI Hybrid (Negative EV)'
+              : 'Experimental Sim-Only: OU-Gated Z-Score Reversion (Negative EV)';
 
   return (
     <section
@@ -245,6 +251,16 @@ export function PersonalSetupBar({
         </div>
       </div>
 
+      {isExperimentalMode ? (
+        <div
+          role="note"
+          data-testid="experimental-strategy-warning"
+          className="mt-3 p-2.5 text-xs font-medium text-amber-950 bg-amber-50 border border-amber-200 rounded-md"
+        >
+          <strong>Experimental — Negative EV Under Retail Fees:</strong> Tick-level mean reversion, L2 microstructure, and market-making lose structurally at 10 bps taker / 1 bp maker + ~110 ms internet latency. Switch to <strong>S1 Daily Vol-Targeted TSMOM (20% Cap)</strong> for realistic paper simulation.
+        </div>
+      ) : null}
+
       {showAdvanced ? (
         <div
           id="advanced-engine-drawer"
@@ -261,10 +277,14 @@ export function PersonalSetupBar({
               onChange={(e) => onChangeStrategyMode(e.target.value as StrategyMode)}
               className="h-9 px-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-md"
             >
-              <option value="hybrid">Auto 10Y AI + HFT Hybrid</option>
-              <option value="mm">Market Maker (Queue + Latency)</option>
-              <option value="hft">HFT Microstructure (L&amp;S)</option>
-              <option value="zscore">Z-Score Reversion (L&amp;S)</option>
+              <option value="s1_tsmom">S1 Daily Vol-Targeted TSMOM (20% Cap)</option>
+              <optgroup label="Experimental Sim-Only (Negative EV Under Retail Fees)">
+                <option value="hybrid">Auto 10Y AI + Microstructure Hybrid</option>
+                <option value="vol_mom">Tick Vol-Targeted Momentum</option>
+                <option value="mm">Avellaneda-Stoikov MM (Queue + Latency)</option>
+                <option value="hft">Microstructure L2 Alpha</option>
+                <option value="zscore">OU-Gated Z-Score Reversion</option>
+              </optgroup>
             </select>
           </div>
 
@@ -368,11 +388,100 @@ export function PersonalSetupBar({
             />
           </div>
 
+          <div className="flex flex-col gap-1">
+            <label htmlFor="adv-min-hold" className="font-medium text-slate-700">
+              Min hold (sec)
+            </label>
+            <input
+              id="adv-min-hold"
+              type="number"
+              min={0}
+              max={300}
+              step={1}
+              disabled={isRunning}
+              value={Number.isFinite(config.minHoldMs) ? Math.round(config.minHoldMs / 1000) : ''}
+              onChange={(e) => onChangeConfig('minHoldMs', (parseFloat(e.target.value) || 0) * 1000)}
+              className="h-9 px-2.5 font-mono tabular-nums text-slate-900 bg-white border border-slate-300 rounded-md"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="adv-max-tpm" className="font-medium text-slate-700">
+              Max entries / min
+            </label>
+            <input
+              id="adv-max-tpm"
+              type="number"
+              min={1}
+              max={120}
+              step={1}
+              disabled={isRunning}
+              value={Number.isFinite(config.maxTradesPerMin) ? config.maxTradesPerMin : ''}
+              onChange={(e) => onChangeConfig('maxTradesPerMin', parseFloat(e.target.value))}
+              className="h-9 px-2.5 font-mono tabular-nums text-slate-900 bg-white border border-slate-300 rounded-md"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="adv-vpin-cap" className="font-medium text-slate-700">
+              VPIN toxicity cap
+            </label>
+            <input
+              id="adv-vpin-cap"
+              type="number"
+              min={0.2}
+              max={1.0}
+              step={0.05}
+              disabled={isRunning}
+              value={Number.isFinite(config.vpinToxicityCap) ? config.vpinToxicityCap : ''}
+              onChange={(e) => onChangeConfig('vpinToxicityCap', parseFloat(e.target.value))}
+              className="h-9 px-2.5 font-mono tabular-nums text-slate-900 bg-white border border-slate-300 rounded-md"
+            />
+          </div>
+
+          <div className="col-span-2 sm:col-span-2 lg:col-span-4 flex items-center justify-between gap-3 px-3 py-2 bg-slate-50 border border-slate-200 rounded-md">
+            <div>
+              <label htmlFor="adv-harsh-gate" className="font-semibold text-slate-900 cursor-pointer">
+                Harsh QuantLab EV &amp; Anti-Churn Gate
+              </label>
+              <div className="text-[11px] text-slate-600">
+                Requires empirical EV &gt; cost, enforces min-hold &amp; blocks toxic VPIN / negative-IC regimes
+              </div>
+            </div>
+            <input
+              id="adv-harsh-gate"
+              type="checkbox"
+              checked={config.harshEdgeGate}
+              disabled={isRunning}
+              onChange={(e) => onChangeConfig('harshEdgeGate', e.target.checked)}
+              className="w-4 h-4 accent-slate-900 cursor-pointer"
+            />
+          </div>
+
+          <div className="col-span-2 sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-3 px-3 py-2 bg-slate-50 border border-slate-200 rounded-md">
+            <div>
+              <label htmlFor="adv-pessimistic-maker" className="font-semibold text-slate-900 cursor-pointer">
+                Pessimistic Maker (F5 +40% Haircut)
+              </label>
+              <div className="text-[11px] text-slate-600">
+                Exact FIFO queue + 40% adverse-selection probability haircut
+              </div>
+            </div>
+            <input
+              id="adv-pessimistic-maker"
+              type="checkbox"
+              checked={Boolean(config.pessimisticMakerMode)}
+              disabled={isRunning}
+              onChange={(e) => onChangeConfig('pessimisticMakerMode', e.target.checked)}
+              className="w-4 h-4 accent-slate-900 cursor-pointer"
+            />
+          </div>
+
           {config.strategyMode === 'hybrid' && !mlReport ? (
             <div className="col-span-2 sm:col-span-3 lg:col-span-7 flex items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700">
               <span>
                 {mlAutoStatus === 'loading'
-                  ? `Automatically downloading & training 10Y BTCUSDT AI model (${mlAutoProgress.pct}%)... HFT signals run automatically meanwhile.`
+                  ? `Automatically downloading & training 10Y BTCUSDT AI model (${mlAutoProgress.pct}%)... Live quant signals run automatically meanwhile.`
                   : '10Y AI model status: open 10Y AI Model tab to inspect or re-run.'}
               </span>
               <button

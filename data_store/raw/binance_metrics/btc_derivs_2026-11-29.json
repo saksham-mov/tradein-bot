@@ -1,0 +1,817 @@
+{
+  "snapshot": {
+    "syncedAtUtc": "2026-11-29T15:20:53.951Z",
+    "symbol": "BTCUSDT",
+    "fundingCount": 3285,
+    "derivsCount": 31,
+    "onChainCount": 0,
+    "latestFunding": {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795939200002,
+      "fundingRate": 0.00004076,
+      "markPrice": 59349.50784783
+    },
+    "latestDerivs": {
+      "timestampMs": 1795910400000,
+      "openInterest": 98725.839,
+      "openInterestNotionalUsd": 5858480603.097086,
+      "topLongShortRatio": 2.0286,
+      "globalLongShortRatio": 3.0177,
+      "takerBuySellRatio": null
+    },
+    "latestOnChain": null
+  },
+  "derivs": [
+    {
+      "timestampMs": 1793318400000,
+      "openInterest": 0,
+      "openInterestNotionalUsd": 0,
+      "topLongShortRatio": null,
+      "globalLongShortRatio": null,
+      "takerBuySellRatio": 0.9415
+    },
+    {
+      "timestampMs": 1793404800000,
+      "openInterest": 96319.846,
+      "openInterestNotionalUsd": 7447126982.276557,
+      "topLongShortRatio": 1.7649,
+      "globalLongShortRatio": 2.8388,
+      "takerBuySellRatio": 0.9913
+    },
+    {
+      "timestampMs": 1793491200000,
+      "openInterest": 96939.691,
+      "openInterestNotionalUsd": 7515866680.61986,
+      "topLongShortRatio": 1.6768,
+      "globalLongShortRatio": 2.5727,
+      "takerBuySellRatio": 1.0521
+    },
+    {
+      "timestampMs": 1793577600000,
+      "openInterest": 95255.531,
+      "openInterestNotionalUsd": 7459972293.553056,
+      "topLongShortRatio": 1.6741,
+      "globalLongShortRatio": 2.3003,
+      "takerBuySellRatio": 1.0176
+    },
+    {
+      "timestampMs": 1793664000000,
+      "openInterest": 99017.518,
+      "openInterestNotionalUsd": 7603680607.884378,
+      "topLongShortRatio": 1.8675,
+      "globalLongShortRatio": 2.5651,
+      "takerBuySellRatio": 0.9903
+    },
+    {
+      "timestampMs": 1793750400000,
+      "openInterest": 98654.133,
+      "openInterestNotionalUsd": 7639904309.8929,
+      "topLongShortRatio": 1.7385,
+      "globalLongShortRatio": 2.308,
+      "takerBuySellRatio": 1.0572
+    },
+    {
+      "timestampMs": 1793836800000,
+      "openInterest": 96167.021,
+      "openInterestNotionalUsd": 7738508370.23556,
+      "topLongShortRatio": 1.9162,
+      "globalLongShortRatio": 1.3906,
+      "takerBuySellRatio": 0.9699
+    },
+    {
+      "timestampMs": 1793923200000,
+      "openInterest": 94179.457,
+      "openInterestNotionalUsd": 7162894944.139404,
+      "topLongShortRatio": 2.1773,
+      "globalLongShortRatio": 2.917,
+      "takerBuySellRatio": 0.975
+    },
+    {
+      "timestampMs": 1794009600000,
+      "openInterest": 96392.578,
+      "openInterestNotionalUsd": 7307617812.482519,
+      "topLongShortRatio": 2.09,
+      "globalLongShortRatio": 3.1322,
+      "takerBuySellRatio": 0.8631
+    },
+    {
+      "timestampMs": 1794096000000,
+      "openInterest": 96024.762,
+      "openInterestNotionalUsd": 7282193352.288928,
+      "topLongShortRatio": 1.8661,
+      "globalLongShortRatio": 3.0816,
+      "takerBuySellRatio": 0.9657
+    },
+    {
+      "timestampMs": 1794182400000,
+      "openInterest": 95581.175,
+      "openInterestNotionalUsd": 7148970097.321726,
+      "topLongShortRatio": 2.0005,
+      "globalLongShortRatio": 2.8066,
+      "takerBuySellRatio": 1.0371
+    },
+    {
+      "timestampMs": 1794268800000,
+      "openInterest": 98579.43,
+      "openInterestNotionalUsd": 7426130636.2966585,
+      "topLongShortRatio": 2.265,
+      "globalLongShortRatio": 2.7736,
+      "takerBuySellRatio": 0.9327
+    },
+    {
+      "timestampMs": 1794355200000,
+      "openInterest": 99545.125,
+      "openInterestNotionalUsd": 7343271391.7850685,
+      "topLongShortRatio": 2.2298,
+      "globalLongShortRatio": 2.9573,
+      "takerBuySellRatio": 1.0142
+    },
+    {
+      "timestampMs": 1794441600000,
+      "openInterest": 96626.289,
+      "openInterestNotionalUsd": 7148403197.5911,
+      "topLongShortRatio": 2.2885,
+      "globalLongShortRatio": 2.6483,
+      "takerBuySellRatio": 0.9118
+    },
+    {
+      "timestampMs": 1794528000000,
+      "openInterest": 101152.119,
+      "openInterestNotionalUsd": 7225625852.832566,
+      "topLongShortRatio": 2.3057,
+      "globalLongShortRatio": 3.1771,
+      "takerBuySellRatio": 0.8982
+    },
+    {
+      "timestampMs": 1794614400000,
+      "openInterest": 98388.972,
+      "openInterestNotionalUsd": 6717251251.9728,
+      "topLongShortRatio": 2.1126,
+      "globalLongShortRatio": 3.2337,
+      "takerBuySellRatio": 0.9152
+    },
+    {
+      "timestampMs": 1794700800000,
+      "openInterest": 97950.511,
+      "openInterestNotionalUsd": 6280978567.364,
+      "topLongShortRatio": 1.8118,
+      "globalLongShortRatio": 3.08,
+      "takerBuySellRatio": 0.9982
+    },
+    {
+      "timestampMs": 1794787200000,
+      "openInterest": 93524.206,
+      "openInterestNotionalUsd": 6108658756.000196,
+      "topLongShortRatio": 1.7873,
+      "globalLongShortRatio": 3.0502,
+      "takerBuySellRatio": 0.9523
+    },
+    {
+      "timestampMs": 1794873600000,
+      "openInterest": 92552.807,
+      "openInterestNotionalUsd": 6002604850.792,
+      "topLongShortRatio": 1.7551,
+      "globalLongShortRatio": 2.6245,
+      "takerBuySellRatio": 1.0059
+    },
+    {
+      "timestampMs": 1794960000000,
+      "openInterest": 92007.439,
+      "openInterestNotionalUsd": 5973214947.319,
+      "topLongShortRatio": 1.7972,
+      "globalLongShortRatio": 2.7707,
+      "takerBuySellRatio": 0.9686
+    },
+    {
+      "timestampMs": 1795046400000,
+      "openInterest": 96297.689,
+      "openInterestNotionalUsd": 6070298161.9552,
+      "topLongShortRatio": 1.8668,
+      "globalLongShortRatio": 3.6019,
+      "takerBuySellRatio": 0.9829
+    },
+    {
+      "timestampMs": 1795132800000,
+      "openInterest": 96998.719,
+      "openInterestNotionalUsd": 6009972730.1367,
+      "topLongShortRatio": 1.95,
+      "globalLongShortRatio": 3.4425,
+      "takerBuySellRatio": 0.9452
+    },
+    {
+      "timestampMs": 1795219200000,
+      "openInterest": 96082.303,
+      "openInterestNotionalUsd": 5660944839.626898,
+      "topLongShortRatio": 1.6756,
+      "globalLongShortRatio": 3.4763,
+      "takerBuySellRatio": 0.991
+    },
+    {
+      "timestampMs": 1795305600000,
+      "openInterest": 91792.224,
+      "openInterestNotionalUsd": 5525172076.786286,
+      "topLongShortRatio": 1.7829,
+      "globalLongShortRatio": 2.1867,
+      "takerBuySellRatio": 1.0441
+    },
+    {
+      "timestampMs": 1795392000000,
+      "openInterest": 93145.676,
+      "openInterestNotionalUsd": 5704440869.496109,
+      "topLongShortRatio": 1.6768,
+      "globalLongShortRatio": 2.1008,
+      "takerBuySellRatio": 1.0422
+    },
+    {
+      "timestampMs": 1795478400000,
+      "openInterest": 93354.987,
+      "openInterestNotionalUsd": 5718606598.403529,
+      "topLongShortRatio": 1.5675,
+      "globalLongShortRatio": 2.7679,
+      "takerBuySellRatio": 1.0021
+    },
+    {
+      "timestampMs": 1795564800000,
+      "openInterest": 96364.929,
+      "openInterestNotionalUsd": 5763004098.854074,
+      "topLongShortRatio": 1.8568,
+      "globalLongShortRatio": 2.5714,
+      "takerBuySellRatio": 0.9958
+    },
+    {
+      "timestampMs": 1795651200000,
+      "openInterest": 96900.739,
+      "openInterestNotionalUsd": 5855249359.089617,
+      "topLongShortRatio": 1.838,
+      "globalLongShortRatio": 2.8226,
+      "takerBuySellRatio": 1.0119
+    },
+    {
+      "timestampMs": 1795737600000,
+      "openInterest": 98195.634,
+      "openInterestNotionalUsd": 5945487202.022805,
+      "topLongShortRatio": 1.951,
+      "globalLongShortRatio": 2.4941,
+      "takerBuySellRatio": 0.9992
+    },
+    {
+      "timestampMs": 1795824000000,
+      "openInterest": 98429.402,
+      "openInterestNotionalUsd": 5895366277.626659,
+      "topLongShortRatio": 2.0564,
+      "globalLongShortRatio": 3.0016,
+      "takerBuySellRatio": 0.9516
+    },
+    {
+      "timestampMs": 1795910400000,
+      "openInterest": 98725.839,
+      "openInterestNotionalUsd": 5858480603.097086,
+      "topLongShortRatio": 2.0286,
+      "globalLongShortRatio": 3.0177,
+      "takerBuySellRatio": null
+    }
+  ],
+  "funding": [
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793376000000,
+      "fundingRate": 0.0001,
+      "markPrice": 77583.30471014
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793404800002,
+      "fundingRate": 0.0001,
+      "markPrice": 77316.63346377
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793433600000,
+      "fundingRate": 0.0001,
+      "markPrice": 77316.2
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793462400000,
+      "fundingRate": 0.0001,
+      "markPrice": 77560.3215942
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793491200000,
+      "fundingRate": 0.0001,
+      "markPrice": 77528.51118333
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793520000003,
+      "fundingRate": 0.0001,
+      "markPrice": 77930.1
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793548800000,
+      "fundingRate": 0.0001,
+      "markPrice": 77950.92810145
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793577600005,
+      "fundingRate": 0.0001,
+      "markPrice": 78314.33068216
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793606400001,
+      "fundingRate": 0.00008758,
+      "markPrice": 78083
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793635200000,
+      "fundingRate": 0.00009118,
+      "markPrice": 77490.4695952
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793664000002,
+      "fundingRate": 0.0001,
+      "markPrice": 76791.3
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793692800001,
+      "fundingRate": 0.0001,
+      "markPrice": 76801.11605072
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793721600001,
+      "fundingRate": 0.0001,
+      "markPrice": 77664.3
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793750400000,
+      "fundingRate": 0.0001,
+      "markPrice": 77441.7
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793779200000,
+      "fundingRate": 0.0001,
+      "markPrice": 78119.79463768
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793808000001,
+      "fundingRate": 0.0001,
+      "markPrice": 80274.3
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793836800000,
+      "fundingRate": 0.00002405,
+      "markPrice": 80469.4569058
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793865600000,
+      "fundingRate": 0.0001,
+      "markPrice": 80356.91065217
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793894400000,
+      "fundingRate": 0.0001,
+      "markPrice": 76004.1
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793923200002,
+      "fundingRate": 0.0001,
+      "markPrice": 76054.09103623
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793952000000,
+      "fundingRate": 0.00005491,
+      "markPrice": 75582.81737681
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1793980800000,
+      "fundingRate": 0.00009043,
+      "markPrice": 75832.7
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794009600001,
+      "fundingRate": 0.0001,
+      "markPrice": 75811.00519565
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794038400000,
+      "fundingRate": 0.00001332,
+      "markPrice": 76061.7073913
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794067200000,
+      "fundingRate": 0.00001302,
+      "markPrice": 75728
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794096000000,
+      "fundingRate": 0.00005257,
+      "markPrice": 75836.61964493
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794124800001,
+      "fundingRate": 0.00007157,
+      "markPrice": 75939
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794153600000,
+      "fundingRate": 0.0000342,
+      "markPrice": 76038.8
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794182400000,
+      "fundingRate": 0.0000593,
+      "markPrice": 74811.77369565
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794211200001,
+      "fundingRate": 0.0001,
+      "markPrice": 73839.4
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794240000001,
+      "fundingRate": 0.0001,
+      "markPrice": 75501.17077536
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794268800000,
+      "fundingRate": 0.0001,
+      "markPrice": 75331.44223188
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794297600000,
+      "fundingRate": 0.0001,
+      "markPrice": 74812.7
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794326400002,
+      "fundingRate": 0.00005925,
+      "markPrice": 73187.13633333
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794355200002,
+      "fundingRate": 0.00007999,
+      "markPrice": 73768.25210645
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794384000000,
+      "fundingRate": 0.00008011,
+      "markPrice": 74064.7
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794412800000,
+      "fundingRate": 0.00006639,
+      "markPrice": 73953.10014243
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794441600000,
+      "fundingRate": 0.00003453,
+      "markPrice": 73979.9
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794470400001,
+      "fundingRate": 0.0000622,
+      "markPrice": 73622.85292354
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794499200003,
+      "fundingRate": 0.00008904,
+      "markPrice": 71690.51047101
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794528000000,
+      "fundingRate": 0.0001,
+      "markPrice": 71432.98516667
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794556800000,
+      "fundingRate": 0.0000127,
+      "markPrice": 68560.06814093
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794585600000,
+      "fundingRate": 0.00004045,
+      "markPrice": 68880.58823188
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794614400004,
+      "fundingRate": 0.00005972,
+      "markPrice": 68279.9
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794643200001,
+      "fundingRate": 0.00004461,
+      "markPrice": 67141.18528986
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794672000000,
+      "fundingRate": 0.00003872,
+      "markPrice": 65713.9
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794700800002,
+      "fundingRate": 0.00004667,
+      "markPrice": 64125.01326087
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794729600000,
+      "fundingRate": 0.00002303,
+      "markPrice": 63988.60882309
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794758400000,
+      "fundingRate": -0.00000247,
+      "markPrice": 64719.9
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794787200000,
+      "fundingRate": -0.00001265,
+      "markPrice": 65315.64627536
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794816000001,
+      "fundingRate": 0.00000717,
+      "markPrice": 64959.96637681
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794844800004,
+      "fundingRate": 0.00006177,
+      "markPrice": 64443.43963768
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794873600000,
+      "fundingRate": -0.00000569,
+      "markPrice": 64856
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794902400000,
+      "fundingRate": -0.00000124,
+      "markPrice": 64710.08970765
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794931200000,
+      "fundingRate": 0.00003565,
+      "markPrice": 64090.69218141
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794960000000,
+      "fundingRate": 0.00006014,
+      "markPrice": 64921
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1794988800001,
+      "fundingRate": 0.00003132,
+      "markPrice": 64853.91142754
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795017600000,
+      "fundingRate": 0.00005963,
+      "markPrice": 63111.57293103
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795046400000,
+      "fundingRate": 0.00009412,
+      "markPrice": 63036.8
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795075200002,
+      "fundingRate": 0.00006781,
+      "markPrice": 63709.3
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795104000002,
+      "fundingRate": 0.00001785,
+      "markPrice": 63081.84911544
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795132800001,
+      "fundingRate": 0.00002034,
+      "markPrice": 61959.3
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795161600000,
+      "fundingRate": 0.00000706,
+      "markPrice": 61830.02185157
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795190400000,
+      "fundingRate": 0.00002551,
+      "markPrice": 59449.9
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795219200002,
+      "fundingRate": -0.00006069,
+      "markPrice": 58917.67699275
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795248000003,
+      "fundingRate": 0.00001925,
+      "markPrice": 57968.92732609
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795276800000,
+      "fundingRate": 0.00000922,
+      "markPrice": 59910.48133333
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795305600001,
+      "fundingRate": -0.00002696,
+      "markPrice": 60192.15394203
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795334400003,
+      "fundingRate": 0.00005476,
+      "markPrice": 59148.72238381
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795363200000,
+      "fundingRate": -0.00000988,
+      "markPrice": 60865.04656522
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795392000000,
+      "fundingRate": 0.00002072,
+      "markPrice": 61242.28494928
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795420800004,
+      "fundingRate": 0.0000357,
+      "markPrice": 61431.59513043
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795449600000,
+      "fundingRate": 0.00004159,
+      "markPrice": 62867.2
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795478400001,
+      "fundingRate": 0.00002845,
+      "markPrice": 61249.9
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795507200000,
+      "fundingRate": 0.00006007,
+      "markPrice": 60407.10419565
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795536000000,
+      "fundingRate": 0.00002227,
+      "markPrice": 59695.63866567
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795564800003,
+      "fundingRate": 0.00007286,
+      "markPrice": 59804.43455072
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795593600001,
+      "fundingRate": 0.00007217,
+      "markPrice": 58717.38812594
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795622400000,
+      "fundingRate": 0.00006085,
+      "markPrice": 58319.82460145
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795651200003,
+      "fundingRate": 0.00007969,
+      "markPrice": 60429.9
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795680000001,
+      "fundingRate": 0.00008489,
+      "markPrice": 60497.9282029
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795708800000,
+      "fundingRate": 0.00004502,
+      "markPrice": 60600
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795737600000,
+      "fundingRate": 0.00009858,
+      "markPrice": 60546.353
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795766400001,
+      "fundingRate": 0.00005026,
+      "markPrice": 61636.78492029
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795795200003,
+      "fundingRate": 0.00001156,
+      "markPrice": 60083.2
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795824000000,
+      "fundingRate": 0.00008319,
+      "markPrice": 59894.35808696
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795852800000,
+      "fundingRate": 0.00007071,
+      "markPrice": 59817.03562219
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795881600000,
+      "fundingRate": 0.00003174,
+      "markPrice": 59473.42213768
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795910400000,
+      "fundingRate": 0.00006056,
+      "markPrice": 59340.90469565
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingTime": 1795939200002,
+      "fundingRate": 0.00004076,
+      "markPrice": 59349.50784783
+    }
+  ],
+  "onChain": []
+}

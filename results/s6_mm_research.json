@@ -1,0 +1,36 @@
+{
+  "strategyId": "S6",
+  "name": "Market Making Queue-Position Study (Simulation Only — F5 Fixed)",
+  "status": "EXPERIMENTAL",
+  "warning": "SIMULATION ONLY — NOT STATISTICALLY VALIDATED. At retail 1 bp maker fee + ~110 ms wire latency + adverse selection, expected value is structurally negative unless zero/rebate maker tier & co-located feeds exist.",
+  "sampleTicks": 900,
+  "scenarios": [
+    {
+      "label": "Optimistic (0 bp VIP9 rebate tier, FIFO exact touch)",
+      "makerFeeBps": 0,
+      "adverseSelectionHaircutPct": 0,
+      "fills": 140,
+      "netPnlUsd": -0.1955,
+      "evPerFillBps": -0.14,
+      "winRatePct": 44.3
+    },
+    {
+      "label": "Retail Fee (1 bp VIP0 maker, 110ms latency)",
+      "makerFeeBps": 1,
+      "adverseSelectionHaircutPct": 0,
+      "fills": 140,
+      "netPnlUsd": -1.5956,
+      "evPerFillBps": -1.14,
+      "winRatePct": 21.4
+    },
+    {
+      "label": "Pessimistic Retail (1 bp fee + 40% adverse-selection haircut)",
+      "makerFeeBps": 1,
+      "adverseSelectionHaircutPct": 40,
+      "fills": 140,
+      "netPnlUsd": -6.4957,
+      "evPerFillBps": -4.64,
+      "winRatePct": 0
+    }
+  ]
+}

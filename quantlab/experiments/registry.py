@@ -78,6 +78,19 @@ def config_hash(cfg: dict) -> str:
     return hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def _append_research_log(entry_line: str) -> None:
+    log_path = config.DOCS / "RESEARCH_LOG.md"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    if not log_path.exists():
+        log_path.write_text(
+            "# RESEARCH_LOG.md — Append-Only QuantLab X Experiment Ledger\n\n"
+            "Every pre-registered experiment and outcome (including failures) is logged here "
+            "so the trial count and DSR penalty remain honest.\n\n"
+        )
+    with log_path.open("a", encoding="utf-8") as fh:
+        fh.write(entry_line + "\n")
+
+
 def preregister(name: str, asset: str, timeframe: str, horizon: int, model: str,
                 label_method: str, features: list[str], validation: str,
                 primary_metric: str, acceptance: dict, cfg: dict,
@@ -101,7 +114,12 @@ def preregister(name: str, asset: str, timeframe: str, horizon: int, model: str,
                    label_method, json.dumps(sorted(features)), validation,
                    primary_metric, acceptance_json, time.time(),
                    json.dumps(dataset_hashes or {})))
-        count_trial("preregistration", f"{name} {asset}")
+        n_trials = count_trial("preregistration", f"{name} {asset}")
+        ts_str = time.strftime("%Y-%m-%d %H:%M:%SZ", time.gmtime())
+        _append_research_log(
+            f"- [{ts_str}] PREREG `{prereg_hash}` | `{name}` | {asset} {timeframe} h={horizon} "
+            f"| model={model} label={label_method} | trials={n_trials}"
+        )
     except sqlite3.IntegrityError:
         pass                       # identical prereg -> idempotent, no new trial
     c.commit()
@@ -115,7 +133,14 @@ def record_result(prereg_hash: str, result: dict, status: str = "COMPLETED") -> 
     c.execute("INSERT INTO results (prereg_hash, status, result, recorded_at) "
               "VALUES (?,?,?,?)", (prereg_hash, status, json.dumps(result),
                                    time.time()))
-    count_trial("experiment_result", prereg_hash)
+    n_trials = count_trial("experiment_result", prereg_hash)
+    ts_str = time.strftime("%Y-%m-%d %H:%M:%SZ", time.gmtime())
+    ic = result.get("mean_ic")
+    nw_t = result.get("nw_t")
+    _append_research_log(
+        f"- [{ts_str}] RESULT `{prereg_hash}` | status={status} | "
+        f"IC={ic} t={nw_t} | trials={n_trials}"
+    )
     c.commit()
     c.close()
 

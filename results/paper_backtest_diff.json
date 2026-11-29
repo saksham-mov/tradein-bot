@@ -1,0 +1,26 @@
+{
+  "overlappingBars": 1,
+  "signalMatches": 1,
+  "signalMismatches": 0,
+  "meanExpectedEvBps": -33,
+  "meanRealizedCostBps": 24,
+  "diagnosticOrder": [
+    "1. Implementation / Timestamp Bugs",
+    "2. Trade Timing & Fill Mismatch",
+    "3. Fee & Slippage Drag",
+    "4. Queue / Liquidity Impact",
+    "5. Data-Snooping Selection Bias",
+    "6. Structural Regime Shift"
+  ],
+  "rows": [
+    {
+      "dateIso": "2026-11-28",
+      "paperAction": "NO_TRADE",
+      "backtestAction": "SHORT",
+      "match": true,
+      "paperWeight": 0,
+      "backtestWeight": -0.048,
+      "note": "Vetoed (EV_GATE(ev=-33.00bps <= 0bps after costs))"
+    }
+  ]
+}

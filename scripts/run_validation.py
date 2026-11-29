@@ -151,17 +151,44 @@ def stage_matrix_stats(wf: dict) -> dict:
             np.isfinite(v.get("nw_t", np.nan))}
     best_key = max(cand, key=lambda k: cand[k]["nw_t"])
     sym, model = best_key.split("|")
-    best_ret = baseline_returns(sym, model) if "|baseline" not in best_key else None
-    # rebuild best config returns from matrix
-    best_idx = names.index(best_key)
-    best_vec = R[:, best_idx]
-    # DM vs each baseline for the same asset
+    d_sel = cache.setdefault(sym, load_dataset(sym))
+    # Build aligned binary directional target on OOS rows of selected model for forecast-loss DM test
+    res_sel = wf[best_key]
+    rows_sel = np.array(res_sel["_rows"], int)
+    pred_sel = np.array(res_sel["_pred"], float)
+    cl_sel = d_sel["ohlcv"]["close"].to_numpy()
+    h_hor = config.WF["horizon_bars"]
+    lr_sel = np.log(cl_sel)
+    fwd_sel = np.full(len(cl_sel), np.nan)
+    fwd_sel[:-h_hor] = lr_sel[h_hor:] - lr_sel[:-h_hor]
+    sig_sel = np.asarray(d_sel["df"]["sigma_ewma"])
+    band_sel = config.LABELS["neutral_tau"] * sig_sel * np.sqrt(h_hor)
+    y_bin_full = np.where(
+        np.isfinite(fwd_sel) & np.isfinite(sig_sel) & (np.abs(fwd_sel) > band_sel),
+        np.where(fwd_sel > 0, 1.0, 0.0),
+        np.nan,
+    )
+    y_sel_rows = y_bin_full[rows_sel]
+
+    # DM vs EVERY baseline using FORECAST Brier losses with Harvey horizon = label horizon
     dm_tests = {}
     for b in ("baseline_zero", "baseline_expanding_mean", "baseline_momentum"):
-        bret = baseline_returns(sym, b)
-        dm = diebold_mariano(best_vec, bret)
+        bkey = f"{sym}|{b}"
+        if bkey not in wf:
+            continue
+        bres = wf[bkey]
+        brows = np.array(bres["_rows"], int)
+        bpred = np.array(bres["_pred"], float)
+        bmap = dict(zip(brows.tolist(), bpred.tolist()))
+        aligned_b = np.array([bmap.get(int(r), np.nan) for r in rows_sel], float)
+        m_ok = np.isfinite(pred_sel) & np.isfinite(aligned_b) & np.isfinite(y_sel_rows)
+        loss_sel = (pred_sel[m_ok] - y_sel_rows[m_ok]) ** 2
+        loss_base = (aligned_b[m_ok] - y_sel_rows[m_ok]) ** 2
+        dm = diebold_mariano(loss_sel, loss_base, horizon=h_hor, power=1.0)
+        dm["metric"] = "brier_forecast_loss"
         dm_tests[b] = dm
-    best_dm = min((v for v in dm_tests.values()), key=lambda v: v.get("p_harvey", 1))
+    worst_dm = max((v for v in dm_tests.values()),
+                   key=lambda v: v.get("p_harvey", 1.0) if np.isfinite(v.get("p_harvey", np.nan)) else 1.0)
     rc = whites_reality_check(R - R[:, [names.index(f"{sym}|baseline_momentum")]]
                               if f"{sym}|baseline_momentum" in names
                               else R[:, 1:] - R[:, [0]], n_boot=300)
@@ -169,7 +196,8 @@ def stage_matrix_stats(wf: dict) -> dict:
     out = {"selected_config": best_key,
            "selected_by": "max NW t-stat of mean OOS IC (pre-registered)",
            "pbo": pbo, "var_sr_trials": var_sr_trials,
-           "dm_vs_baselines": dm_tests, "whites_rc": rc,
+           "dm_vs_baselines": dm_tests, "worst_dm_p_harvey": worst_dm.get("p_harvey"),
+           "whites_rc": rc,
            "return_matrix_shape": list(R.shape),
            "per_config_oos_sharpe": {n: float(np.mean(R[:, i]) / (np.std(R[:, i]) + 1e-18)
                                               * np.sqrt(config.PERIODS_PER_YEAR["1h"]))
@@ -179,7 +207,7 @@ def stage_matrix_stats(wf: dict) -> dict:
     log(f"  selected: {best_key} (t={cand[best_key]['nw_t']:+.2f})")
     log(f"  PBO={pbo['pbo']:.3f} ({pbo['n_combinations']} CSCV combos), "
         f"White RC p={rc['p']:.3f}")
-    log(f"  DM vs baselines: " + ", ".join(
+    log(f"  DM vs baselines (Brier loss, h={h_hor}): " + ", ".join(
         f"{k}: p_harvey={v['p_harvey']:.3f}" for k, v in dm_tests.items()))
     return {**out, "best_key": best_key, "R": R, "names": names}
 
@@ -403,28 +431,36 @@ def stage_gates(best_key: str, matrix_stats: dict, event_bt: dict) -> dict:
     p_cal_sel = cal.apply_calibration(probs_sel, calfit_sel, "isotonic")
     ece_sel = cal.expected_calibration_error(p_cal_sel.iloc[cut_sel:], y_sel.iloc[cut_sel:])["ece"]
     brier_sel = cal.brier_score(p_cal_sel.iloc[cut_sel:], y_sel.iloc[cut_sel:])
-    sel_results = {
-        best_key: {"predictions": pr_sel,
-                   "ic_series": [v for v in res["fold_ics"] if v is not None],
-                   "nw_p": res["nw_p"],
-                   "metrics": met_sel,
-                   "ece": ece_sel,
-                   "brier_calibrated": brier_sel,
-                   "n_calibration": int(cut_sel),
-                   "pbo": matrix_stats["pbo"]["pbo"],
-                   "n_trades": event_bt["by_multiplier"][1.0]["n_fills"],
-                   "backtest_by_cost": {m: event_bt["by_multiplier"][m]
-                                        for m in event_bt["by_multiplier"]},
-                   "dm_vs_baseline": _best_dm(matrix_stats),
-                   "ic_by_asset": ic_by_asset,
-                   "ic_by_regime": {**ic_by_regime, **ic_by_state},
-                   "degraded": bool(_get_rolling_degradation(res))}}
-    gates = evaluate_gates(sel_results, best_key, {}, trials,
+    # Pass the FULL non-baseline config family so BH multiple-testing correction uses true m
+    family_results = {
+        k: {"nw_p": v.get("nw_p", 1.0)}
+        for k, v in wf.items()
+        if "|baseline" not in k and isinstance(v, dict) and "nw_p" in v
+    }
+    family_results[best_key] = {
+        "predictions": pr_sel,
+        "ic_series": [v for v in res["fold_ics"] if v is not None],
+        "nw_p": res["nw_p"],
+        "metrics": met_sel,
+        "ece": ece_sel,
+        "brier_calibrated": brier_sel,
+        "n_calibration": int(cut_sel),
+        "pbo": matrix_stats["pbo"]["pbo"],
+        "n_trades": event_bt["by_multiplier"][1.0]["n_fills"],
+        "backtest_by_cost": {m: event_bt["by_multiplier"][m]
+                             for m in event_bt["by_multiplier"]},
+        "dm_vs_baselines": matrix_stats["dm_vs_baselines"],
+        "dm_vs_baseline": _worst_dm(matrix_stats),
+        "ic_by_asset": ic_by_asset,
+        "ic_by_regime": {**ic_by_regime, **ic_by_state},
+        "degraded": bool(_get_rolling_degradation(res)),
+    }
+    gates = evaluate_gates(family_results, best_key, {}, trials,
                            matrix_stats["var_sr_trials"])
     gates["hmm_transition"] = hmm.A.tolist()
     gates["hmm_fitted_on"] = f"rows [0,{cut}) only (causal)"
     (config.RESULTS / "gates.json").write_text(json.dumps(gates, indent=2, default=float))
-    log(f"  verdict: {gates['verdict']}  ({gates['n_gates_passed']}/{gates['n_gates_total']} gates)")
+    log(f"  verdict: {gates['verdict_label']}  ({gates['n_gates_passed']}/{gates['n_gates_total']} gates)")
     for g, v in gates["gates"].items():
         log(f"    {g}: {'PASS' if v['pass'] else 'FAIL'}")
     return gates
@@ -438,9 +474,10 @@ def _get_ece() -> float:
     return float("nan")
 
 
-def _best_dm(matrix_stats: dict) -> dict:
+def _worst_dm(matrix_stats: dict) -> dict:
     dms = matrix_stats["dm_vs_baselines"]
-    return min(dms.values(), key=lambda v: v.get("p_harvey", 1.0))
+    return max(dms.values(), key=lambda v: v.get("p_harvey", 1.0)
+               if np.isfinite(v.get("p_harvey", np.nan)) else 1.0)
 
 
 def _get_rolling_degradation(res: dict) -> bool:

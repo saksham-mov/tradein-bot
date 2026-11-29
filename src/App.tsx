@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExecutionsTable } from './components/ExecutionsTable';
+import { LedgerView } from './components/LedgerView';
 import { LiveCharts } from './components/LiveCharts';
 import { MlLabView } from './components/MlLabView';
 import { PersonalSetupBar } from './components/PersonalSetupBar';
 import { ProfitSummaryCard } from './components/ProfitSummaryCard';
+import { ReportsView } from './components/ReportsView';
 import { StrategyGuide } from './components/StrategyGuide';
 import { TelemetryPanel } from './components/TelemetryPanel';
 import { TopBar, type WorkspaceTab } from './components/TopBar';
+import { VerdictBanner } from './components/VerdictBanner';
 import { createBinanceFeed, type MarketFeedHandle } from './engine/marketFeeds';
 import { autoTrainBestTenYearModel } from './engine/mlPipeline';
 import {
@@ -26,6 +29,42 @@ import type {
   StrategyMode,
   TradeDirectionMode,
 } from './engine/types';
+import type {
+  BacktestVsPaperDiffReport,
+  CascadeStrategyReport,
+  IntelligenceReport,
+  LedgerAggregateReport,
+  PortfolioCombinedReport,
+  S6MmComparisonReport,
+  SummaryVerdictsArtifact,
+  SweepHeatmapReport,
+} from './quant/types';
+
+interface VerdictsApiPayload {
+  ready: boolean;
+  summary: SummaryVerdictsArtifact | null;
+  auditBattery: Array<{
+    strategyId: string;
+    symbol: string;
+    evidenceLevel: string;
+    status: string;
+    audit: {
+      a1ShiftTest: { baseSharpe: number; shiftedPlus1Sharpe: number; decayRatio: number; pass: boolean };
+      a2MonkeyTest: { trials: number; strategySharpe: number; monkeyP95Sharpe: number; strategyPercentile: number; beatsP95: boolean };
+      a3CostSweep: { survives1_5x: boolean; survives2_0x: boolean };
+      a4Split70_30: { first70Sharpe: number; last30Sharpe: number; degradationPct: number };
+      a5TradeQuality: { tradeCount: number; maxSingleTradeSharePct: number; winRatePct: number; highWinRateFlag: boolean };
+      a7DataIntegrityPass: boolean;
+    };
+  }> | null;
+  s6: S6MmComparisonReport | null;
+  portfolio: PortfolioCombinedReport | null;
+  intelligence: IntelligenceReport | null;
+  sweep: SweepHeatmapReport | null;
+  cascade: CascadeStrategyReport | null;
+  diff: BacktestVsPaperDiffReport | null;
+  ledger: LedgerAggregateReport | null;
+}
 
 function createInitialSnapshot(config: SimulatorConfig): DashboardSnapshot {
   return {
@@ -67,10 +106,40 @@ function createInitialSnapshot(config: SimulatorConfig): DashboardSnapshot {
       compositeAlpha: null,
       onlineMlProb: null,
       onlineSamples: 0,
+      onlineOosIc: null,
+      onlineIcLower95: null,
+      alphaSignificant: false,
       mlProbability: null,
       decisionLatencyUs: null,
       signalsEvaluated: 0,
       cooldownSkips: 0,
+      kyleLambda: null,
+      kyleTStat: null,
+      vpin: null,
+      bookOfi: null,
+      kalmanZ: null,
+      evBps: null,
+      roundTripCostBps: 2 * (config.feeBps + config.slippageBps),
+      regimeLabel: 'mid_vol',
+      harshGateStatus: config.harshEdgeGate
+        ? 'Harsh QuantLab EV & Toxicity Gates Active'
+        : 'Harsh gate bypassed (raw signals)',
+      churnBlocks: 0,
+      toxicityBlocks: 0,
+      ofiLambda: null,
+      ofiTStat: null,
+      ofiR2: null,
+      vpinP90: null,
+      hawkesLambda: null,
+      hawkesBranching: null,
+      hawkesBurst: false,
+      hmmQuietProb: null,
+      ouHalfLife: null,
+      ouAdfT: null,
+      asReservationPrice: null,
+      asOptimalHalfSpread: null,
+      kellyFraction: null,
+      circuitBreakerActive: false,
       queueAndOms: {
         feedLatencyMs: config.feedLatencyMs,
         orderLatencyMs: config.orderLatencyMs,
@@ -108,15 +177,25 @@ export default function App() {
     const tabParam = params.get('tab');
     const autostart = params.get('autostart') === '1';
     const strategyMode: StrategyMode =
+      modeParam === 's1_tsmom' ||
       modeParam === 'zscore' ||
       modeParam === 'hybrid' ||
       modeParam === 'hft' ||
-      modeParam === 'mm'
+      modeParam === 'mm' ||
+      modeParam === 'vol_mom'
         ? modeParam
         : DEFAULT_CONFIG.strategyMode;
+    const defaultTab: WorkspaceTab =
+      tabParam === 'ml'
+        ? 'ml'
+        : tabParam === 'ledger'
+          ? 'ledger'
+          : tabParam === 'desk' || autostart
+            ? 'desk'
+            : 'verdicts';
     return {
       strategyMode,
-      tab: (tabParam === 'ml' ? 'ml' : 'desk') as WorkspaceTab,
+      tab: defaultTab,
       autostart,
     };
   }, []);
@@ -137,10 +216,15 @@ export default function App() {
     createInitialSnapshot({ ...DEFAULT_CONFIG, strategyMode: initialParams.strategyMode })
   );
 
+  const [verdicts, setVerdicts] = useState<VerdictsApiPayload | null>(null);
+  const [verdictsLoading, setVerdictsLoading] = useState(true);
+  const [runningAudit, setRunningAudit] = useState(false);
+
   const feedRef = useRef<MarketFeedHandle | null>(null);
   const simRef = useRef<PaperSimulator | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const sessionTimingRef = useRef<{
+    sessionId: string;
     startPerfMs: number;
     deadlinePerfMs: number;
     queueMs: number[];
@@ -152,95 +236,180 @@ export default function App() {
 
   const validationError = useMemo(() => validateConfig(config), [config]);
 
-  const stopSession = useCallback((reason: string) => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
+  const fetchBackendVerdicts = useCallback(async () => {
+    try {
+      const res = await fetch('/api/verdicts');
+      if (res.ok) {
+        const data = (await res.json()) as VerdictsApiPayload;
+        setVerdicts(data);
+      }
+    } catch {
+      // ignore transient network errors
+    } finally {
+      setVerdictsLoading(false);
     }
-
-    const feed = feedRef.current;
-    const sim = simRef.current;
-    const timing = sessionTimingRef.current;
-
-    if (
-      sim &&
-      sim.position &&
-      ((sim.position.side === 'long' && sim.bid) || (sim.position.side === 'short' && sim.ask))
-    ) {
-      sim.closePosition('session ended; paper position closed', Date.now());
-    }
-
-    let feedState = {
-      connectionState: 'stopped' as ConnectionState,
-      lastError: '',
-      messagesReceived: 0,
-      droppedCount: 0,
-      queueSize: 0,
-      lastMessagePerfMs: null as number | null,
-    };
-
-    if (feed) {
-      feed.stop();
-      feedState = feed.getState();
-      feedRef.current = null;
-    }
-
-    if (sim && timing) {
-      const nowPerf = performance.now();
-      const elapsedSec = Math.max(0, Math.floor((nowPerf - timing.startPerfMs) / 1000));
-      const remainingSec = Math.max(0, Math.ceil((timing.deadlinePerfMs - nowPerf) / 1000));
-
-      setSnapshot({
-        connectionState: 'stopped',
-        lastError: feedState.lastError,
-        endReason: reason,
-        elapsedSec,
-        remainingSec,
-        lastPrice: sim.lastPrice,
-        bid: sim.bid,
-        ask: sim.ask,
-        bidQty: sim.bidQty,
-        askQty: sim.askQty,
-        mid: sim.midPrice(),
-        spreadBps: sim.spreadBps(),
-        zscore: sim.zscore,
-        rollingMean: sim.rollingMean,
-        warmupCount: sim.prices.length,
-        warmupRequired: WARMUP_TRADES_REQUIRED,
-        realizedPnl: sim.realizedPnl,
-        unrealizedPnl: sim.unrealizedPnl(),
-        totalPnl: sim.totalPnl(),
-        cash: sim.cash,
-        markedEquity: sim.equity(),
-        position: sim.position ? { ...sim.position } : null,
-        lastSignal: sim.lastSignal,
-        trades: [...sim.trades],
-        chartPoints: [...sim.chartPoints],
-        hft: sim.getHftMetrics(),
-        latency: {
-          queueAvgMs: meanOf(timing.queueMs),
-          queueP50Ms: percentile(timing.queueMs, 0.5),
-          queueP95Ms: percentile(timing.queueMs, 0.95),
-          processAvgMs: meanOf(timing.processMs),
-          processP50Ms: percentile(timing.processMs, 0.5),
-          processP95Ms: percentile(timing.processMs, 0.95),
-          eventAgeAvgMs: meanOf(timing.eventAgeMs),
-          lastFeedMessageAgeMs:
-            feedState.lastMessagePerfMs !== null
-              ? Math.max(0, nowPerf - feedState.lastMessagePerfMs)
-              : null,
-          tradeUpdatesPerSec: 0,
-          messagesReceived: feedState.messagesReceived,
-          queueSize: feedState.queueSize,
-          droppedCount: feedState.droppedCount,
-        },
-      });
-    }
-
-    simRef.current = null;
-    sessionTimingRef.current = null;
-    setIsRunning(false);
   }, []);
+
+  useEffect(() => {
+    fetchBackendVerdicts();
+  }, [fetchBackendVerdicts]);
+
+  const handleRunAudit = useCallback(async () => {
+    if (runningAudit) return;
+    setRunningAudit(true);
+    try {
+      const res = await fetch('/api/run-audit', { method: 'POST' });
+      if (res.ok) {
+        const data = (await res.json()) as VerdictsApiPayload;
+        setVerdicts(data);
+      }
+    } finally {
+      setRunningAudit(false);
+    }
+  }, [runningAudit]);
+
+  const handleResetHalt = useCallback(async (note: string) => {
+    const res = await fetch('/api/ledger/reset-halt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ operatorNote: note }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { ledger: LedgerAggregateReport };
+      setVerdicts((prev) => (prev ? { ...prev, ledger: data.ledger } : prev));
+    }
+  }, []);
+
+  const persistSessionToLedger = useCallback(
+    async (sessionId: string, runConfig: SimulatorConfig, sim: PaperSimulator, reason: string) => {
+      try {
+        const res = await fetch('/api/ledger/record', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId,
+            strategyId: runConfig.strategyMode.toUpperCase(),
+            symbol: 'BTCUSDT',
+            initialCapital: runConfig.paperBudget,
+            endingEquity: sim.equity(),
+            realizedPnl: sim.realizedPnl,
+            notes: reason,
+            fills: sim.trades.map((t) => ({
+              timestampMs: t.timestampMs,
+              side: t.positionAction ?? t.side,
+              qty: t.quantityBtc,
+              price: t.price,
+              feeUsd: 0,
+              realizedPnlUsd: t.netPnlUsdt ?? 0,
+              liquidity: t.liquidity ?? 'TAKER',
+            })),
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { ledger: LedgerAggregateReport };
+          setVerdicts((prev) => (prev ? { ...prev, ledger: data.ledger } : prev));
+        }
+      } catch {
+        // non-fatal background ledger sync
+      }
+    },
+    []
+  );
+
+  const stopSession = useCallback(
+    (reason: string) => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+
+      const feed = feedRef.current;
+      const sim = simRef.current;
+      const timing = sessionTimingRef.current;
+
+      if (
+        sim &&
+        sim.position &&
+        ((sim.position.side === 'long' && sim.bid) || (sim.position.side === 'short' && sim.ask))
+      ) {
+        sim.closePosition('session ended; paper position closed', Date.now());
+      }
+
+      let feedState = {
+        connectionState: 'stopped' as ConnectionState,
+        lastError: '',
+        messagesReceived: 0,
+        droppedCount: 0,
+        queueSize: 0,
+        lastMessagePerfMs: null as number | null,
+      };
+
+      if (feed) {
+        feed.stop();
+        feedState = feed.getState();
+        feedRef.current = null;
+      }
+
+      if (sim && timing) {
+        const nowPerf = performance.now();
+        const elapsedSec = Math.max(0, Math.floor((nowPerf - timing.startPerfMs) / 1000));
+        const remainingSec = Math.max(0, Math.ceil((timing.deadlinePerfMs - nowPerf) / 1000));
+
+        setSnapshot({
+          connectionState: 'stopped',
+          lastError: feedState.lastError,
+          endReason: reason,
+          elapsedSec,
+          remainingSec,
+          lastPrice: sim.lastPrice,
+          bid: sim.bid,
+          ask: sim.ask,
+          bidQty: sim.bidQty,
+          askQty: sim.askQty,
+          mid: sim.midPrice(),
+          spreadBps: sim.spreadBps(),
+          zscore: sim.zscore,
+          rollingMean: sim.rollingMean,
+          warmupCount: sim.prices.length,
+          warmupRequired: WARMUP_TRADES_REQUIRED,
+          realizedPnl: sim.realizedPnl,
+          unrealizedPnl: sim.unrealizedPnl(),
+          totalPnl: sim.totalPnl(),
+          cash: sim.cash,
+          markedEquity: sim.equity(),
+          position: sim.position ? { ...sim.position } : null,
+          lastSignal: sim.lastSignal,
+          trades: [...sim.trades],
+          chartPoints: [...sim.chartPoints],
+          hft: sim.getHftMetrics(),
+          latency: {
+            queueAvgMs: meanOf(timing.queueMs),
+            queueP50Ms: percentile(timing.queueMs, 0.5),
+            queueP95Ms: percentile(timing.queueMs, 0.95),
+            processAvgMs: meanOf(timing.processMs),
+            processP50Ms: percentile(timing.processMs, 0.5),
+            processP95Ms: percentile(timing.processMs, 0.95),
+            eventAgeAvgMs: meanOf(timing.eventAgeMs),
+            lastFeedMessageAgeMs:
+              feedState.lastMessagePerfMs !== null
+                ? Math.max(0, nowPerf - feedState.lastMessagePerfMs)
+                : null,
+            tradeUpdatesPerSec: 0,
+            messagesReceived: feedState.messagesReceived,
+            queueSize: feedState.queueSize,
+            droppedCount: feedState.droppedCount,
+          },
+        });
+
+        persistSessionToLedger(timing.sessionId, timing.config, sim, reason);
+      }
+
+      simRef.current = null;
+      sessionTimingRef.current = null;
+      setIsRunning(false);
+    },
+    [persistSessionToLedger]
+  );
 
   const startSession = useCallback(
     (overrideConfig?: SimulatorConfig) => {
@@ -258,10 +427,12 @@ export default function App() {
 
       const startPerfMs = performance.now();
       const deadlinePerfMs = startPerfMs + runConfig.durationMinutes * 60 * 1000;
+      const sessionId = `desk-${Date.now()}`;
 
       simRef.current = sim;
       feedRef.current = feed;
       sessionTimingRef.current = {
+        sessionId,
         startPerfMs,
         deadlinePerfMs,
         queueMs: [],
@@ -469,10 +640,14 @@ export default function App() {
   ) => {
     setConfig((prev) => {
       const cleanLoss = Number.isFinite(stopLossPositive) ? Math.abs(stopLossPositive) : NaN;
+      // F6 Single-position cap <= 20% of budget
+      const cappedTradeSize = Number.isFinite(amount)
+        ? Math.max(1, Number((amount * 0.20).toFixed(2)))
+        : NaN;
       const next: SimulatorConfig = {
         ...prev,
         paperBudget: amount,
-        tradeSize: amount,
+        tradeSize: cappedTradeSize,
         targetProfit,
         stopLoss: Number.isFinite(cleanLoss) ? -cleanLoss : NaN,
         perTradeTakeProfit: targetProfit,
@@ -489,7 +664,7 @@ export default function App() {
     });
   };
 
-  const handleChangeConfig = (key: keyof SimulatorConfig, value: number) => {
+  const handleChangeConfig = (key: keyof SimulatorConfig, value: number | boolean) => {
     setConfig((prev) => {
       const next = { ...prev, [key]: value };
       if (!isRunning && snapshot.connectionState === 'idle') {
@@ -498,6 +673,13 @@ export default function App() {
           remainingSec: Number.isFinite(next.durationMinutes) ? next.durationMinutes * 60 : 600,
           cash: Number.isFinite(next.paperBudget) ? next.paperBudget : s.cash,
           markedEquity: Number.isFinite(next.paperBudget) ? next.paperBudget : s.markedEquity,
+          hft: {
+            ...s.hft,
+            roundTripCostBps: 2 * (next.feeBps + next.slippageBps),
+            harshGateStatus: next.harshEdgeGate
+              ? 'Harsh QuantLab EV & Toxicity Gates Active'
+              : 'Harsh gate bypassed (raw signals)',
+          },
         }));
       }
       return next;
@@ -518,14 +700,8 @@ export default function App() {
     setSnapshot(createInitialSnapshot(DEFAULT_CONFIG));
   };
 
-  const handleSelectTab = (tab: WorkspaceTab, sectionHash?: string) => {
+  const handleSelectTab = (tab: WorkspaceTab) => {
     setActiveTab(tab);
-    if (tab === 'desk' && sectionHash) {
-      setTimeout(() => {
-        const el = document.getElementById(sectionHash);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 40);
-    }
   };
 
   const handleModelTrained = (report: MlTrainingReport) => {
@@ -537,7 +713,7 @@ export default function App() {
 
   const handleDeployToHybrid = () => {
     if (isRunning) {
-      stopSession('Switched to 5Y ML + HFT Hybrid');
+      stopSession('Switched to Experimental Hybrid');
     }
     setConfig((prev) => ({ ...prev, strategyMode: 'hybrid' }));
     setActiveTab('desk');
@@ -545,6 +721,9 @@ export default function App() {
 
   const showFeedErrorBanner =
     Boolean(snapshot.lastError) && snapshot.connectionState !== 'connected';
+
+  const activeDatasetVersion =
+    verdicts?.summary?.datasetVersion ?? verdicts?.intelligence?.datasetVersion ?? 'Not synced';
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 overflow-x-hidden">
@@ -560,8 +739,16 @@ export default function App() {
         disabledStart={Boolean(validationError)}
       />
 
+      <VerdictBanner
+        summary={verdicts?.summary ?? null}
+        ledger={verdicts?.ledger ?? null}
+        loading={verdictsLoading}
+        runningAudit={runningAudit}
+        onRunAudit={handleRunAudit}
+      />
+
       <main
-        id="overview"
+        id="verdicts"
         className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-4 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -573,6 +760,19 @@ export default function App() {
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === 'verdicts'}
+              onClick={() => setActiveTab('verdicts')}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'verdicts'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Verdicts &amp; Intelligence
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === 'desk'}
               onClick={() => setActiveTab('desk')}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -581,7 +781,20 @@ export default function App() {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Trading Desk
+              Live Paper Desk
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'ledger'}
+              onClick={() => setActiveTab('ledger')}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'ledger'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Persistent Ledger ({verdicts?.ledger?.totalDecisions ?? 0})
             </button>
             <button
               type="button"
@@ -594,26 +807,38 @@ export default function App() {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              10Y AI Model (Auto)
+              10Y Auto-ML Lab
             </button>
           </div>
 
           <div className="text-xs text-slate-600 font-mono tabular-nums">
             {mlReport
-              ? `Auto-AI Ready: 10Y ${
-                  mlReport.modelType === 'boosted_stumps'
-                    ? 'Boosted Stumps'
-                    : mlReport.modelType === 'random_forest'
-                      ? 'Random Forest'
-                      : 'Logistic'
-                } (${mlReport.totalBars.toLocaleString()} ${mlReport.interval} bars · AUC ${mlReport.rocAuc.toFixed(3)})`
+              ? `10Y Model: ${mlReport.totalBars.toLocaleString()} ${mlReport.interval} bars · AUC ${mlReport.rocAuc.toFixed(3)}`
               : mlAutoStatus === 'loading'
-                ? `Auto-AI: Training 10Y BTCUSDT model (${mlAutoProgress.pct}%)...`
-                : 'Auto-AI: Running live HFT signals'}
+                ? `Auto-ML: Training 10Y BTCUSDT baseline (${mlAutoProgress.pct}%)...`
+                : 'Auto-ML: Baseline check ready'}
           </div>
         </div>
 
-        {activeTab === 'ml' ? (
+        {activeTab === 'verdicts' ? (
+          <ReportsView
+            summary={verdicts?.summary ?? null}
+            auditBattery={verdicts?.auditBattery ?? null}
+            s6={verdicts?.s6 ?? null}
+            portfolio={verdicts?.portfolio ?? null}
+            intelligence={verdicts?.intelligence ?? null}
+            sweep={verdicts?.sweep ?? null}
+            cascade={verdicts?.cascade ?? null}
+            onRunAudit={handleRunAudit}
+            runningAudit={runningAudit}
+          />
+        ) : activeTab === 'ledger' ? (
+          <LedgerView
+            ledger={verdicts?.ledger ?? null}
+            diff={verdicts?.diff ?? null}
+            onResetHalt={handleResetHalt}
+          />
+        ) : activeTab === 'ml' ? (
           <MlLabView
             feeBps={config.feeBps}
             slippageBps={config.slippageBps}
@@ -664,7 +889,11 @@ export default function App() {
               </div>
             ) : null}
 
-            <ProfitSummaryCard snapshot={snapshot} config={config} />
+            <ProfitSummaryCard
+              snapshot={snapshot}
+              config={config}
+              ledger={verdicts?.ledger ?? null}
+            />
 
             <LiveCharts
               points={snapshot.chartPoints}
@@ -683,6 +912,13 @@ export default function App() {
           </>
         )}
       </main>
+
+      <footer className="border-t border-slate-200 bg-white py-3 px-4 sm:px-6 text-xs text-slate-500">
+        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 font-mono tabular-nums">
+          <span>Dataset Version: {activeDatasetVersion}</span>
+          <span>Paper-only system · USD · No real orders or broker credentials</span>
+        </div>
+      </footer>
     </div>
   );
 }

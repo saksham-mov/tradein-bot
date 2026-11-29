@@ -2,58 +2,49 @@ export function StrategyGuide() {
   return (
     <section
       id="strategy-guide"
-      aria-label="Understanding the engines, queue simulation, and 10-year ML lab"
+      aria-label="QuantLab X v3 Architecture, Strategies S1-S6, and Methodological Honesty Charter"
       className="bg-white border border-slate-200 rounded-lg p-5"
     >
       <h2 className="text-sm font-semibold text-slate-900">
-        Bidirectional engines, queue &amp; latency simulation, and 10-year ML pipeline
+        QuantLab X v3 — Systematic Strategies (S1–S6), Purged Intelligence Stack &amp; Honesty Charter
       </h2>
       <p className="mt-1.5 text-sm text-slate-600 max-w-4xl leading-relaxed">
-        The system supports both <strong>Long (Buy)</strong> and <strong>Short (Sell)</strong>{' '}
-        paper trading, automatically trains on up to 10 years of real BTCUSDT history, and models
-        realistic feed/order latency plus order-book FIFO queue position. All execution is strictly
-        simulated on read-only market data and never connects to real exchange accounts.
+        QuantLab X runs strictly in paper-only USD mode using read-only public Binance &amp; Coin Metrics feeds. No real orders or broker credentials exist anywhere in the codebase. Every strategy executes on closed-bar next-open pricing with empirical slippage and fees.
       </p>
 
       <div className="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700">
         <div>
-          <h3 className="text-xs font-semibold text-slate-900">Execution &amp; strategy engines</h3>
+          <h3 className="text-xs font-semibold text-slate-900">Six Research &amp; Paper Strategies (S1–S6)</h3>
           <ol className="mt-2 space-y-1.5 list-decimal list-inside text-xs text-slate-600 leading-relaxed">
             <li>
-              <strong>Auto 10Y AI + HFT Hybrid (Long &amp; Short, Default):</strong> Trains Random
-              Forest, Boosted Stumps, and Logistic models on 10 years of real BTCUSDT data (both
-              upside and downside moves) and pairs them with live L2 ML-HFT microstructure signals.
+              <strong>S1 Daily Vol-Targeted TSMOM (Default · 20% Cap):</strong> Weekly-rebalanced bidirectional time-series momentum with 25% dead-band, Half-Kelly &amp; worst-case leverage caps, and purged walk-forward parameter selection.
             </li>
             <li>
-              <strong>Market Maker (HftBacktest-Style Queue + Latency):</strong> Quotes two-sided
-              Bid/Ask maker limits skewed by inventory and ML-HFT alpha, waits through simulated
-              feed and order wire latency (default 45 ms + 65 ms), and depletes FIFO queue-ahead
-              volume from real Binance trades before filling.
+              <strong>S2 Cross-Sectional Momentum (Crypto &amp; NSE):</strong> Weekly top/bottom quartile ranking skipping the 1-day reversal; auto-marked DEAD if fees absorb &gt;40% of gross edge.
             </li>
             <li>
-              <strong>Nautilus-Style OMS &amp; Pre-Trade Risk:</strong> Enforces an explicit order
-              state machine (PENDING_SUBMIT &rarr; IN_BOOK &rarr; FILLED / CANCELED), spread caps,
-              collateral checks, cooldowns, and per-trade/session stop-loss kill switches.
+              <strong>S3 Meta-Labeling &amp; GBDT Intelligence:</strong> Alpha158 + AFML fractional-diff + derivatives features vetted by Factor Tearsheets (Graveyard pruning), GBDT + Pinball Quantiles, Platt/Isotonic calibration, and Adaptive Conformal Inference (ACI).
+            </li>
+            <li>
+              <strong>S4 Pairs Stat-Arb &amp; Cascade Detector:</strong> OLS cointegration refit monthly with OU half-life cap and zero price stop-loss (Chan rule), plus Derivatives Liquidation Cascade detector (blocked when OI rises).
+            </li>
+            <li>
+              <strong>S5 Carry &amp; S6 Market Making (Sim-Only):</strong> 8h perpetual funding carry with &le;2x leverage ceiling, plus exact-FIFO queue S6 simulation showing negative EV under retail 10bp/1bp fees.
             </li>
           </ol>
         </div>
 
         <div>
-          <h3 className="text-xs font-semibold text-slate-900">Latency realism &amp; caveats</h3>
+          <h3 className="text-xs font-semibold text-slate-900">Closed Findings &amp; Do-Not-Build Rules (CONTRIBUTING.md)</h3>
           <ul className="mt-2 space-y-1.5 list-disc list-inside text-xs text-slate-600 leading-relaxed">
             <li>
-              Real network delay from home or cloud browsers to exchange matching engines is tens to
-              hundreds of milliseconds—you are not competing with co-located microsecond hardware.
+              <strong>Strict F1–F8 Audit Closures:</strong> Persistent SQLite SHA-256 ledger logs both <code className="font-mono">TRADE</code> and <code className="font-mono">NO_TRADE</code> vetoes, enforces -2% daily / -10% drawdown halts, runs 120-config CSCV PBO &amp; DSR across cumulative trials <code className="font-mono">N</code>, and verifies Chan look-ahead truncation invariance.
             </li>
             <li>
-              Modeling feed latency, order latency, and FIFO queue position gives an honest test of
-              whether a strategy survives queue churn and adverse selection instead of assuming
-              unrealistic 0 ms fills.
+              <strong>Permitted Hypothesis Charter:</strong> Prohibits RL agents, deep sequence networks, tick imbalance bars, CME-gap fade folklore, DCA/martingale bots, and hand-tuned weights without OOS IC proof.
             </li>
             <li>
-              For offline research on recorded tick + L2 depth data, dedicated Rust/Python engines
-              such as <strong>nkaz001/hftbacktest</strong> and{' '}
-              <strong>nautechsystems/nautilus_trader</strong> provide nanosecond event replay.
+              <strong>Strict Evidence Tiers (L1–L4):</strong> <code className="font-mono">L4</code> strictly requires &ge;14 continuous UTC forward paper days; when validation gates fail, the verdict displays <strong>NO DEMONSTRATED EDGE</strong>.
             </li>
           </ul>
         </div>
@@ -61,3 +52,4 @@ export function StrategyGuide() {
     </section>
   );
 }
+

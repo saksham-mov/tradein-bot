@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.quantlab.collect_book</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/quantlab/.venv/bin/python</string>
+    <string>scripts/collect_book.py</string>
+    <string>--symbol</string>
+    <string>btcusdt</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/path/to/quantlab</string>
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/path/to/quantlab/results/collect_book.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/path/to/quantlab/results/collect_book.err.log</string>
+</dict>
+</plist>

@@ -36,9 +36,10 @@ MARKETS = {
                                      "calendar bars per year (8760 for 1h)."),
         "ppy": {"1h": 24 * 365, "1d": 365},
         "costs": {   # [ESTABLISHED fee] + [ENGINEERING CHOICE spread/slippage]
-            "taker_fee_bp": 10.0, "maker_fee_bp": 2.0, "half_spread_bp": 2.0,
-            "slippage_fixed_bp": 3.0, "slippage_vol_coef": 0.0,
-            "impact_coef_Y": 0.0, "latency_bars": 0,
+            "taker_fee_bp": 10.0, "maker_fee_bp": 2.0, "maker_rebate_bp": 0.0,
+            "fee_discount": 0.0, "use_maker": False,
+            "half_spread_bp": 2.0, "slippage_fixed_bp": 3.0,
+            "slippage_vol_coef": 0.0, "impact_coef_Y": 0.0, "latency_bars": 0,
         },
         "paper_ccy_symbol": "$", "initial_balance": 10_000.0,
     },
@@ -59,7 +60,9 @@ MARKETS = {
             # taker_fee blends brokerage ~3bp + exchange txn ~0.3bp + GST ~0.5bp
             # + STT 10bp/side (delivery) => ~15bp [ENGINEERING CHOICE; rates move]
             "taker_fee_bp": 15.0,
-            "maker_fee_bp": 15.0, "half_spread_bp": 10.0,
+            "maker_fee_bp": 15.0, "maker_rebate_bp": 0.0,
+            "fee_discount": 0.0, "use_maker": False,
+            "half_spread_bp": 10.0,
             "slippage_fixed_bp": 5.0, "slippage_vol_coef": 0.0,
             "impact_coef_Y": 0.0, "latency_bars": 0, "stt_bp": 10.0,
         },
@@ -73,6 +76,9 @@ INITIAL_BALANCE = 10_000.0
 COSTS = {
     "taker_fee_bp": 10.0,       # Binance spot taker 0.10%  [ENGINEERING CHOICE]
     "maker_fee_bp": 2.0,
+    "maker_rebate_bp": 0.0,     # optional maker rebate (bps, subtracted when use_maker=True)
+    "fee_discount": 0.0,        # BNB-style discount in [0, 1), e.g. 0.25 = 25% off fee
+    "use_maker": False,
     "half_spread_bp": 2.0,      # BTC/ETH/SOL spread ~ 1-2 bps on majors
     "slippage_fixed_bp": 3.0,   # fixed basis-point slippage assumption
     "slippage_vol_coef": 0.0,   # optional vol-scaled slippage (off by default)
@@ -101,13 +107,23 @@ WF = {
     "horizon_bars": 24,         # predict 24h ahead
     "embargo_bars": 24,         # == horizon; purge + embargo
 }
+HOLDOUT = {
+    "months": 3,
+    "bars_1h": 3 * 30 * 24,     # 2,160 hours reserved unseen at end
+}
 LABELS = {
     "neutral_tau": 0.5,          # neutral if |r| < tau * sigma_ewma
     "tb_up_mult": 2.0,           # triple-barrier upper = +2 sigma
     "tb_dn_mult": 2.0,
     "tb_time_tau": 0.1,          # time-barrier sign threshold (x sigma)
 }
-SIGNAL = {"entry_theta": 0.08}   # |p - 0.5| >= theta -> LONG/SHORT else NO_SIGNAL
+SIGNAL = {
+    "entry_theta": 0.08,         # |p - 0.5| >= entry_theta -> open LONG/SHORT
+    "exit_theta": 0.02,          # |p - 0.5| <= exit_theta -> exit existing position (hysteresis)
+    "min_hold_bars": 6,          # minimum holding period before signal exit
+    "max_changes_per_24h": 2,    # cap position changes per rolling 24 bars
+    "ev_margin": 0.0005,         # min EV above round-trip cost
+}
 
 # ---------------------------------------------------------------- gates (A9)
 GATES = {
@@ -117,7 +133,7 @@ GATES = {
     "dsr_prob_min": 0.95,
     "pbo_max": 0.20,
     "cost_multiplier_gate": 2.0,     # must stay profitable at 2x costs
-    "dm_pvalue_max": 0.05,           # vs best baseline
+    "dm_pvalue_max": 0.05,           # vs EVERY baseline (largest p_harvey)
     "ece_max": 0.05,
     "min_assets_consistent": 2,
     "min_regimes_consistent": 2,

@@ -1,0 +1,13 @@
+{
+  "strategyId": "S4_CASCADE",
+  "name": "Liquidation Cascade Overshoot Detector (S4-Derivs)",
+  "sampleBars": 27,
+  "cascadeTriggers": 1,
+  "blockedRisingOiCount": 0,
+  "meanNextDayRetBps": -572.5,
+  "sharpe": -3.677,
+  "beatsMonkeyP95": false,
+  "status": "SHELVED",
+  "verdict": "INSUFFICIENT DATA",
+  "note": "Observed 1 OI-flush cascade events across 30 available OI days (<10 minimum for A2 monkey validation). Synchronize daily OI archive before live promotion."
+}

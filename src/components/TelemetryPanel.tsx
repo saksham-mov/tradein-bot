@@ -35,20 +35,20 @@ export function TelemetryPanel({ snapshot, strategyMode }: TelemetryPanelProps) 
 
   return (
     <section
-      aria-label="System, Queue, and ML-HFT technical details"
+      aria-label="System, Queue, and QuantLab Microstructure technical details"
       className="bg-white border border-slate-200 rounded-lg px-4 py-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-semibold text-slate-900">
-            System, Queue &amp; ML-HFT telemetry
+            System, Queue &amp; QuantLab Microstructure telemetry
           </span>
           <span aria-hidden="true">·</span>
           <span className="font-mono tabular-nums">
             {latency.tradeUpdatesPerSec} trades/s · {hft.signalsEvaluated} ticks · Sim{' '}
             {totalSimLatency}ms · Maker/Taker {qo.makerFills}/{qo.takerFills} ·{' '}
             {hft.onlineMlProb !== null
-              ? `Online HFT P(up) ${(hft.onlineMlProb * 100).toFixed(1)}%`
+              ? `Online P(up) ${(hft.onlineMlProb * 100).toFixed(1)}%`
               : 'idle'}
           </span>
         </div>
@@ -97,11 +97,17 @@ export function TelemetryPanel({ snapshot, strategyMode }: TelemetryPanelProps) 
               </div>
             </div>
             <div>
-              <div className="text-slate-500">Online HFT P(up)</div>
-              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
-                {hft.onlineMlProb !== null
-                  ? `${(hft.onlineMlProb * 100).toFixed(1)}% (${hft.onlineSamples})`
-                  : '—'}
+              <div className="text-slate-500">Online OOS IC (95% Lo)</div>
+              <div
+                className={`mt-0.5 font-mono tabular-nums font-medium whitespace-nowrap ${
+                  hft.alphaSignificant ? 'text-emerald-700' : 'text-amber-700'
+                }`}
+              >
+                {hft.alphaSignificant
+                  ? `IC ${fmtSigned(hft.onlineOosIc, 3)} (lo ${fmtSigned(hft.onlineIcLower95, 3)})`
+                  : hft.onlineSamples >= 30 && hft.onlineOosIc !== null
+                    ? `Suppressed (${fmtSigned(hft.onlineIcLower95, 3)})`
+                    : `Suppressed (n=${hft.onlineSamples})`}
               </div>
             </div>
             <div>
@@ -132,6 +138,131 @@ export function TelemetryPanel({ snapshot, strategyMode }: TelemetryPanelProps) 
               <div className="text-slate-500">Strategy mode</div>
               <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
                 {strategyMode.toUpperCase()}
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-3 text-xs">
+            <div>
+              <div className="text-slate-500">Kyle&apos;s λ (t-stat)</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.kyleLambda !== null
+                  ? `${hft.kyleLambda.toFixed(2)} (${hft.kyleTStat?.toFixed(1) ?? '0.0'})`
+                  : 'Warming up'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">VPIN flow toxicity</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.vpin !== null ? `${(hft.vpin * 100).toFixed(1)}%` : '—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">L1 Book OFI (C-K-S)</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {fmtSigned(hft.bookOfi, 3)}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">Kalman innov Z</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {fmtSigned(hft.kalmanZ, 2)}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">EV vs RT Cost (bps)</div>
+              <div
+                className={`mt-0.5 font-mono tabular-nums font-medium whitespace-nowrap ${
+                  hft.evBps !== null && hft.evBps > 0 ? 'text-emerald-700' : 'text-slate-900'
+                }`}
+              >
+                {hft.evBps !== null
+                  ? `${hft.evBps >= 0 ? '+' : ''}${hft.evBps.toFixed(1)} / ${hft.roundTripCostBps?.toFixed(1) ?? '24'} bps`
+                  : `Cost ${hft.roundTripCostBps?.toFixed(1) ?? '24'} bps`}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">Harsh Gate ({hft.regimeLabel})</div>
+              <div
+                data-testid="telemetry-harsh-gate"
+                className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 truncate"
+                title={hft.harshGateStatus}
+              >
+                {hft.churnBlocks} churn · {hft.toxicityBlocks} tox
+              </div>
+            </div>
+          </div>
+
+          <div
+            data-testid="telemetry-quant-s1-s8"
+            className="pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-x-4 gap-y-3 text-xs"
+          >
+            <div>
+              <div className="text-slate-500">Book OFI λ / R²</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.ofiLambda !== null
+                  ? `${hft.ofiLambda.toFixed(2)} (${((hft.ofiR2 ?? 0) * 100).toFixed(0)}%)`
+                  : 'Warming up'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">100ms Hawkes λ</div>
+              <div
+                className={`mt-0.5 font-mono tabular-nums font-medium whitespace-nowrap ${
+                  hft.hawkesBurst ? 'text-amber-700' : 'text-slate-900'
+                }`}
+              >
+                {hft.hawkesLambda !== null
+                  ? `${hft.hawkesLambda.toFixed(1)}/s (${hft.hawkesBurst ? 'BURST' : `n=${(hft.hawkesBranching ?? 0).toFixed(2)}`})`
+                  : '—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">VPIN / P90 cap</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.vpin !== null
+                  ? `${(hft.vpin * 100).toFixed(0)}% / ${hft.vpinP90 !== null ? `${(hft.vpinP90 * 100).toFixed(0)}%` : '—'}`
+                  : '—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">HMM P(quiet)</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.hmmQuietProb !== null ? `${(hft.hmmQuietProb * 100).toFixed(1)}%` : 'Warming up'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">OU t½ / ADF t</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.ouHalfLife !== null
+                  ? `${hft.ouHalfLife.toFixed(1)} (${hft.ouAdfT?.toFixed(2) ?? '—'})`
+                  : hft.ouAdfT !== null
+                    ? `RW (${hft.ouAdfT.toFixed(2)})`
+                    : 'Warming up'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">A-S r(q) / δ*</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.asReservationPrice !== null
+                  ? `$${hft.asReservationPrice.toFixed(1)} / $${(hft.asOptimalHalfSpread ?? 0).toFixed(2)}`
+                  : 'MM off'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">1/4-Kelly Scale</div>
+              <div className="mt-0.5 font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
+                {hft.kellyFraction !== null ? `${(hft.kellyFraction * 100).toFixed(1)}%` : '100% prior'}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500">5% DD Breaker</div>
+              <div
+                className={`mt-0.5 font-mono tabular-nums font-medium whitespace-nowrap ${
+                  hft.circuitBreakerActive ? 'text-red-600' : 'text-emerald-700'
+                }`}
+              >
+                {hft.circuitBreakerActive ? 'HALTED' : 'Armed'}
               </div>
             </div>
           </div>

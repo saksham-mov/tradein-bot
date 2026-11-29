@@ -23,12 +23,33 @@ import numpy as np
 import pandas as pd
 
 
+def effective_fee_bp(costs: dict | None = None) -> float:
+    """Compute effective exchange fee in bps after fee tier, maker rebate, and BNB discount."""
+    c = costs or {}
+    discount = float(np.clip(c.get("fee_discount", 0.0), 0.0, 0.95))
+    if c.get("use_maker", False):
+        base_fee = float(c.get("maker_fee_bp", 2.0)) - float(c.get("maker_rebate_bp", 0.0))
+    else:
+        base_fee = float(c.get("taker_fee_bp", 10.0))
+    # Apply BNB-style discount only to positive fees (rebates are not discounted away)
+    return base_fee * (1.0 - discount) if base_fee > 0 else base_fee
+
+
 def cost_rate(mult: float = 1.0, costs: dict | None = None) -> float:
     c = costs or {}
-    taker = c.get("taker_fee_bp", 10.0)
-    hs = c.get("half_spread_bp", 2.0)
-    sl = c.get("slippage_fixed_bp", 3.0)
-    return (taker + hs + sl) * mult / 1e4
+    fee = effective_fee_bp(c)
+    if c.get("use_maker", False):
+        # Passive maker fills cross 0 half-spread when resting on the touch
+        hs = float(c.get("maker_half_spread_bp", 0.0))
+        sl = float(c.get("maker_slippage_bp", 0.0))
+    else:
+        hs = float(c.get("half_spread_bp", 2.0))
+        sl = float(c.get("slippage_fixed_bp", 3.0))
+    return (fee + hs + sl) * mult / 1e4
+
+
+def round_trip_cost_rate(mult: float = 1.0, costs: dict | None = None) -> float:
+    return 2.0 * cost_rate(mult, costs)
 
 
 def sqrt_impact_rate(sigma_bar: float, traded_notional: float, adv: float,
@@ -44,5 +65,8 @@ def sqrt_impact_rate(sigma_bar: float, traded_notional: float, adv: float,
 
 def describe(costs: dict, mult: float) -> str:
     r = cost_rate(mult, costs) * 1e4
-    return (f"taker={costs.get('taker_fee_bp')}bp half-spread={costs.get('half_spread_bp')}bp "
-            f"slippage={costs.get('slippage_fixed_bp')}bp x{mult:g} => {r:.1f}bp/side")
+    fee = effective_fee_bp(costs)
+    mode = "maker" if costs.get("use_maker") else "taker"
+    return (f"{mode}_fee={fee:.2f}bp (disc={costs.get('fee_discount', 0.0):.0%}) "
+            f"half-spread={costs.get('half_spread_bp')}bp "
+            f"slippage={costs.get('slippage_fixed_bp')}bp x{mult:g} => {r:.2f}bp/side")

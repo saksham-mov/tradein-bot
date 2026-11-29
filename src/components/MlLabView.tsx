@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Play } from 'lucide-react';
-import { fetchTenYearKlines, trainAndEvaluateModel } from '../engine/mlPipeline';
+import { CheckCircle2, Lock, Play, ShieldAlert } from 'lucide-react';
+import {
+  evaluateFrozenHoldoutOnce,
+  fetchTenYearKlines,
+  getCachedBarsForReport,
+  trainAndEvaluateModel,
+} from '../engine/mlPipeline';
 import type {
   BacktestEquityPoint,
   MlInterval,
@@ -200,12 +205,38 @@ export function MlLabView({
       });
 
       setProgressPct(100);
-      setProgressText('Training & out-of-sample walk-forward evaluation complete.');
+      setProgressText('Training & purged QuantLab 8-gate evaluation complete.');
       onModelTrained(report);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to train 10-year model.');
     } finally {
       setIsTraining(false);
+    }
+  };
+
+  const handleUnlockHoldout = async () => {
+    if (!trainedReport || trainedReport.quantlab?.holdoutResult) return;
+    setErrorMsg('');
+    try {
+      let bars = getCachedBarsForReport(trainedReport);
+      if (!bars) {
+        const fetched = await fetchTenYearKlines(trainedReport.interval);
+        bars = fetched.bars;
+      }
+      const holdoutResult = evaluateFrozenHoldoutOnce(bars, trainedReport, {
+        entryThreshold,
+        exitThreshold,
+        feeBps,
+        slippageBps,
+      });
+      onModelTrained({
+        ...trainedReport,
+        quantlab: trainedReport.quantlab
+          ? { ...trainedReport.quantlab, holdoutResult }
+          : undefined,
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Holdout evaluation failed.');
     }
   };
 
@@ -518,6 +549,203 @@ export function MlLabView({
               </div>
             </div>
           </div>
+
+          {trainedReport.quantlab ? (
+            <section
+              aria-label="QuantLab harsh statistical validation and 8-gate audit"
+              data-testid="quantlab-gates-section"
+              className="bg-white border border-slate-200 rounded-lg p-5 space-y-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      QuantLab Harsh Edge Validation (Purged CV + Isotonic Calibration)
+                    </h2>
+                    <span
+                      data-testid="quantlab-verdict-badge"
+                      className={`px-2 py-0.5 text-[11px] font-semibold font-mono rounded ${
+                        trainedReport.quantlab.verdict === 'PROMISING RESEARCH RESULT'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                          : 'bg-amber-50 text-amber-900 border border-amber-300'
+                      }`}
+                    >
+                      {trainedReport.quantlab.verdict} ({trainedReport.quantlab.nGatesPassed}/
+                      {trainedReport.quantlab.nGatesTotal} gates)
+                    </span>
+                    <span
+                      data-testid="quantlab-evidence-badge"
+                      className="px-2 py-0.5 text-[11px] font-semibold font-mono rounded bg-slate-100 text-slate-800 border border-slate-300"
+                    >
+                      Evidence {trainedReport.quantlab.evidenceLevel ?? 'L1'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Evaluates {trainedReport.quantlab.trialsCounted} model/threshold trials with
+                    Newey-West HAC, Benjamini-Hochberg FDR (m={trainedReport.quantlab.familySize}),
+                    Deflated Sharpe, CSCV PBO, Diebold-Mariano Brier forecast tests vs all baselines
+                    {trainedReport.quantlab.bootstrapSharpeCi
+                      ? `, and Moving-Block Bootstrap 95% Sharpe CI [${trainedReport.quantlab.bootstrapSharpeCi[0].toFixed(2)}, ${trainedReport.quantlab.bootstrapSharpeCi[1].toFixed(2)}]`
+                      : ''}.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleUnlockHoldout}
+                  disabled={Boolean(trainedReport.quantlab.holdoutResult) || trainedReport.quantlab.holdoutLockedBars === 0}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 border border-slate-300 rounded-md transition-colors cursor-pointer shrink-0"
+                >
+                  <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                  {trainedReport.quantlab.holdoutResult
+                    ? 'Frozen 3M Holdout Evaluated (Single-Shot Used)'
+                    : `Evaluate Frozen 3M Holdout (${trainedReport.quantlab.holdoutLockedBars} bars)`}
+                </button>
+              </div>
+
+              {trainedReport.quantlab.negativeRegimes.length > 0 ? (
+                <div className="flex items-start gap-2.5 p-3 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-950">
+                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
+                  <div>
+                    <strong>Negative-IC Volatility Regime Detected:</strong>{' '}
+                    <span className="font-mono">
+                      low={trainedReport.quantlab.icByRegime.low_vol.toFixed(3)} · mid=
+                      {trainedReport.quantlab.icByRegime.mid_vol.toFixed(3)} · high=
+                      {trainedReport.quantlab.icByRegime.high_vol.toFixed(3)}
+                    </span>
+                    . Live Harsh Gate automatically suppresses borderline entries in{' '}
+                    <span className="font-mono">{trainedReport.quantlab.negativeRegimes.join(', ')}</span>.
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {trainedReport.quantlab.gates.map((g) => (
+                  <div
+                    key={g.id}
+                    className={`p-3 rounded-md border text-xs ${
+                      g.pass
+                        ? 'bg-emerald-50/40 border-emerald-200'
+                        : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-900">
+                        {g.id} · {g.label}
+                      </span>
+                      <span
+                        className={`font-mono font-bold ${
+                          g.pass ? 'text-emerald-700' : 'text-red-600'
+                        }`}
+                      >
+                        {g.pass ? 'PASS' : 'FAIL'}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-mono tabular-nums text-[11px] text-slate-600">
+                      {g.summary}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+                <div className="border border-slate-200 rounded-md overflow-hidden">
+                  <div className="bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 border-b border-slate-200">
+                    Transaction Cost Stress Test (0.5x to 3.0x Real Fees + Slippage)
+                  </div>
+                  <table className="w-full text-xs">
+                    <thead className="bg-white border-b border-slate-100 text-slate-500">
+                      <tr>
+                        <th className="py-2 px-3 text-left font-medium">Cost tier</th>
+                        <th className="py-2 px-3 text-right font-medium">Return</th>
+                        <th className="py-2 px-3 text-right font-medium">Sharpe</th>
+                        <th className="py-2 px-3 text-right font-medium">Trades</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+                      {trainedReport.quantlab.costSensitivity.map((row) => (
+                        <tr key={row.multiplier}>
+                          <td className="py-1.5 px-3 text-slate-800">{row.multiplier.toFixed(1)}x</td>
+                          <td
+                            className={`py-1.5 px-3 text-right font-medium ${
+                              row.returnPct >= 0 ? 'text-emerald-700' : 'text-red-600'
+                            }`}
+                          >
+                            {row.returnPct >= 0 ? '+' : ''}
+                            {row.returnPct.toFixed(2)}%
+                          </td>
+                          <td className="py-1.5 px-3 text-right text-slate-700">
+                            {row.sharpe.toFixed(2)}
+                          </td>
+                          <td className="py-1.5 px-3 text-right text-slate-600">{row.nTrades}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="border border-slate-200 rounded-md p-3.5 text-xs space-y-2 bg-slate-50/50">
+                  <div className="font-semibold text-slate-800">
+                    Frozen 3-Month Holdout Audit ({trainedReport.quantlab.holdoutLockedBars} bars reserved)
+                  </div>
+                  {trainedReport.quantlab.holdoutResult ? (
+                    <div
+                      data-testid="holdout-eval-result"
+                      className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono tabular-nums pt-1"
+                    >
+                      <div>
+                        <span className="text-slate-500 block">Window</span>
+                        <strong className="text-slate-900">
+                          {trainedReport.quantlab.holdoutResult.startIso} →{' '}
+                          {trainedReport.quantlab.holdoutResult.endIso}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Holdout AUC</span>
+                        <strong className="text-slate-900">
+                          {trainedReport.quantlab.holdoutResult.rocAuc.toFixed(3)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Strategy / B&amp;H</span>
+                        <strong
+                          className={
+                            trainedReport.quantlab.holdoutResult.returnPct >= 0
+                              ? 'text-emerald-700'
+                              : 'text-red-600'
+                          }
+                        >
+                          {trainedReport.quantlab.holdoutResult.returnPct >= 0 ? '+' : ''}
+                          {trainedReport.quantlab.holdoutResult.returnPct.toFixed(2)}% /{' '}
+                          {trainedReport.quantlab.holdoutResult.buyHoldPct >= 0 ? '+' : ''}
+                          {trainedReport.quantlab.holdoutResult.buyHoldPct.toFixed(2)}%
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Holdout Sharpe</span>
+                        <strong className="text-slate-900">
+                          {trainedReport.quantlab.holdoutResult.sharpe.toFixed(2)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Closed trades</span>
+                        <strong className="text-slate-900">
+                          {trainedReport.quantlab.holdoutResult.nTrades}
+                        </strong>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-slate-600 leading-relaxed">
+                      The final 3 months of real BTCUSDT candles were locked away before feature
+                      standardization, model fitting, and isotonic calibration. Click{' '}
+                      <strong>Evaluate Frozen 3M Holdout</strong> above only when ready for a
+                      one-time honest out-of-sample check.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+          ) : null}
         </>
       )}
     </div>

@@ -1,0 +1,479 @@
+{
+  "datasetVersion": "QLX3-2026-11-28-b3391-679ecc02",
+  "generatedAtIso": "2026-11-29T15:21:34.405Z",
+  "headlineVerdict": "NO DEMONSTRATED EDGE",
+  "highestEvidenceLevel": "L2",
+  "defaultStrategyId": "S1",
+  "defaultStrategyStatus": "EXPERIMENTAL (L1)",
+  "honestTotalTrialsN": 164,
+  "forwardDaysLogged": 1,
+  "l4RequiredDays": 14,
+  "l4Met": false,
+  "warnings": [
+    "HONEST VERDICT: NO DEMONSTRATED EDGE passes all statistical gates (OOS t-stat, monkey p95, 1.5x/2x cost survival, and DSR) across real multi-asset data.",
+    "L4 forward 14-day paper requirement is NOT MET (1/14 real UTC days recorded).",
+    "Honest DSR cumulative trial count N=164 across all Phase C strategies + ML families.",
+    "SIMULATION ONLY — NOT STATISTICALLY VALIDATED. At retail 1 bp maker fee + ~110 ms wire latency + adverse selection, expected value is structurally negative unless zero/rebate maker tier & co-located feeds exist."
+  ],
+  "strategies": [
+    {
+      "id": "S1",
+      "name": "Daily Time-Series Momentum (1/3/6m + Vol Target + HMM)",
+      "symbol": "BTCUSDT",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.865,
+      "bootstrapCi": [
+        0.14,
+        1.66
+      ],
+      "oosTStat": 2.26,
+      "trades": 25,
+      "returnPct": 19.73,
+      "maxDdPct": 3.95,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": true,
+      "dsrProb": 0
+    },
+    {
+      "id": "S1",
+      "name": "Daily Time-Series Momentum (1/3/6m + Vol Target + HMM)",
+      "symbol": "ETHUSDT",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.839,
+      "bootstrapCi": [
+        0.09,
+        1.68
+      ],
+      "oosTStat": 2.36,
+      "trades": 27,
+      "returnPct": 21.02,
+      "maxDdPct": 4.16,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": true,
+      "dsrProb": 0
+    },
+    {
+      "id": "S1",
+      "name": "Daily Time-Series Momentum (1/3/6m + Vol Target + HMM)",
+      "symbol": "SOLUSDT",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.066,
+      "bootstrapCi": [
+        -0.85,
+        0.99
+      ],
+      "oosTStat": 0.14,
+      "trades": 18,
+      "returnPct": 0.62,
+      "maxDdPct": 6.15,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S1",
+      "name": "Daily Time-Series Momentum (1/3/6m + Vol Target + HMM)",
+      "symbol": "E2E.NS",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.892,
+      "bootstrapCi": [
+        -0.05,
+        1.96
+      ],
+      "oosTStat": 1.54,
+      "trades": 7,
+      "returnPct": 11.93,
+      "maxDdPct": 3.91,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0.0001
+    },
+    {
+      "id": "S1",
+      "name": "Daily Time-Series Momentum (1/3/6m + Vol Target + HMM)",
+      "symbol": "TCS.NS",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.356,
+      "bootstrapCi": [
+        -0.38,
+        1.06
+      ],
+      "oosTStat": 0.94,
+      "trades": 14,
+      "returnPct": 4.16,
+      "maxDdPct": 3.04,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S1",
+      "name": "Daily Time-Series Momentum (1/3/6m + Vol Target + HMM)",
+      "symbol": "INFY.NS",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.639,
+      "bootstrapCi": [
+        -0.1,
+        1.36
+      ],
+      "oosTStat": 1.57,
+      "trades": 12,
+      "returnPct": 7.82,
+      "maxDdPct": 3.73,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S2",
+      "name": "Weekly Cross-Sectional Momentum (14d skip-1d)",
+      "symbol": "CRYPTO_TOP18_LS",
+      "evidenceLevel": "L2",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 1.471,
+      "bootstrapCi": [
+        0.24,
+        2.6
+      ],
+      "oosTStat": 2.36,
+      "trades": 1015,
+      "returnPct": 151.52,
+      "maxDdPct": 19.76,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": true,
+      "dsrProb": 0.0155
+    },
+    {
+      "id": "S2",
+      "name": "Weekly Cross-Sectional Momentum (30d skip-1d)",
+      "symbol": "NSE_TOP10_LONG_ONLY",
+      "evidenceLevel": "L1",
+      "status": "DEAD",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": -0.442,
+      "bootstrapCi": [
+        -1.37,
+        0.53
+      ],
+      "oosTStat": -1.01,
+      "trades": 565,
+      "returnPct": -33.98,
+      "maxDdPct": 37.28,
+      "survives1_5xCost": false,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S3",
+      "name": "Triple-Barrier Meta-Labeling Overlay on S1",
+      "symbol": "BTCUSDT (S1+Meta)",
+      "evidenceLevel": "L2",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 1.268,
+      "bootstrapCi": [
+        0.62,
+        1.86
+      ],
+      "oosTStat": 2.85,
+      "trades": 89,
+      "returnPct": 13.03,
+      "maxDdPct": 0.9,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": true,
+      "dsrProb": 0
+    },
+    {
+      "id": "S3",
+      "name": "Triple-Barrier Meta-Labeling Overlay on S1",
+      "symbol": "ETHUSDT (S1+Meta)",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.595,
+      "bootstrapCi": [
+        -0.14,
+        1.34
+      ],
+      "oosTStat": 1.6,
+      "trades": 101,
+      "returnPct": 5.5,
+      "maxDdPct": 2.75,
+      "survives1_5xCost": true,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S4",
+      "name": "Pairs Stat-Arb (OLS Cointegration + OU Half-Life)",
+      "symbol": "BTCUSDT/ETHUSDT",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": -0.451,
+      "bootstrapCi": [
+        -1,
+        0.17
+      ],
+      "oosTStat": -1.45,
+      "trades": 36,
+      "returnPct": -8.84,
+      "maxDdPct": 10.1,
+      "survives1_5xCost": false,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S4",
+      "name": "Pairs Stat-Arb (OLS Cointegration + OU Half-Life)",
+      "symbol": "SOLUSDT/ETHUSDT",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": -1.137,
+      "bootstrapCi": [
+        -1.94,
+        -0.24
+      ],
+      "oosTStat": -2.13,
+      "trades": 15,
+      "returnPct": -28.27,
+      "maxDdPct": 30.37,
+      "survives1_5xCost": false,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S4",
+      "name": "Pairs Stat-Arb (OLS Cointegration + OU Half-Life)",
+      "symbol": "TCS.NS/INFY.NS",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": -0.707,
+      "bootstrapCi": [
+        -1.65,
+        -0.17
+      ],
+      "oosTStat": -2.11,
+      "trades": 26,
+      "returnPct": -7.05,
+      "maxDdPct": 8.69,
+      "survives1_5xCost": false,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    },
+    {
+      "id": "S5",
+      "name": "Delta-Neutral Perpetual Funding Carry (7d Filter)",
+      "symbol": "BTCUSDT_CARRY",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0.515,
+      "bootstrapCi": [
+        -1.34,
+        3.22
+      ],
+      "oosTStat": 0.61,
+      "trades": 41,
+      "returnPct": 1.34,
+      "maxDdPct": 3.42,
+      "survives1_5xCost": false,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0.0004
+    },
+    {
+      "id": "S6",
+      "name": "Market Making Queue-Position Study (Simulation Only — F5 Fixed)",
+      "symbol": "BTCUSDT_MM_SIM",
+      "evidenceLevel": "L1",
+      "status": "EXPERIMENTAL",
+      "verdict": "NO DEMONSTRATED EDGE",
+      "oosSharpe": 0,
+      "bootstrapCi": [
+        0,
+        0
+      ],
+      "oosTStat": 0,
+      "trades": 140,
+      "returnPct": 0,
+      "maxDdPct": 0,
+      "survives1_5xCost": false,
+      "beatsMonkeyP95": false,
+      "dsrProb": 0
+    }
+  ],
+  "dataIntegritySummary": [
+    {
+      "symbol": "BTCUSDT",
+      "source": "binance_vision",
+      "interval": "1d",
+      "barCount": 3391,
+      "startIso": "2017-08-17",
+      "endIso": "2026-11-28",
+      "duplicateTimestamps": 0,
+      "nonChronological": 0,
+      "badOhlcBars": 0,
+      "zeroVolumeBars": 0,
+      "gapCount": 0,
+      "extremeMoveFlags": 0,
+      "warnings": [],
+      "clean": true
+    },
+    {
+      "symbol": "ETHUSDT",
+      "source": "binance_vision",
+      "interval": "1d",
+      "barCount": 3391,
+      "startIso": "2017-08-17",
+      "endIso": "2026-11-28",
+      "duplicateTimestamps": 0,
+      "nonChronological": 0,
+      "badOhlcBars": 0,
+      "zeroVolumeBars": 0,
+      "gapCount": 0,
+      "extremeMoveFlags": 0,
+      "warnings": [],
+      "clean": true
+    },
+    {
+      "symbol": "SOLUSDT",
+      "source": "binance_vision",
+      "interval": "1d",
+      "barCount": 2301,
+      "startIso": "2020-08-11",
+      "endIso": "2026-11-28",
+      "duplicateTimestamps": 0,
+      "nonChronological": 0,
+      "badOhlcBars": 0,
+      "zeroVolumeBars": 0,
+      "gapCount": 0,
+      "extremeMoveFlags": 0,
+      "warnings": [],
+      "clean": true
+    },
+    {
+      "symbol": "E2E.NS",
+      "source": "yahoo_finance",
+      "interval": "1d",
+      "barCount": 1976,
+      "startIso": "2018-11-27",
+      "endIso": "2026-11-27",
+      "duplicateTimestamps": 0,
+      "nonChronological": 0,
+      "badOhlcBars": 0,
+      "zeroVolumeBars": 285,
+      "gapCount": 2,
+      "extremeMoveFlags": 0,
+      "warnings": [
+        "NSE universe uses current constituent selection (survivorship bias disclosure); split/dividend adjustments rely on Yahoo adjclose.",
+        "2 calendar gaps detected (reported honestly, never forward-filled)."
+      ],
+      "clean": true
+    },
+    {
+      "symbol": "TCS.NS",
+      "source": "yahoo_finance",
+      "interval": "1d",
+      "barCount": 1977,
+      "startIso": "2018-11-27",
+      "endIso": "2026-11-27",
+      "duplicateTimestamps": 0,
+      "nonChronological": 0,
+      "badOhlcBars": 0,
+      "zeroVolumeBars": 2,
+      "gapCount": 2,
+      "extremeMoveFlags": 0,
+      "warnings": [
+        "NSE universe uses current constituent selection (survivorship bias disclosure); split/dividend adjustments rely on Yahoo adjclose.",
+        "2 calendar gaps detected (reported honestly, never forward-filled)."
+      ],
+      "clean": true
+    },
+    {
+      "symbol": "INFY.NS",
+      "source": "yahoo_finance",
+      "interval": "1d",
+      "barCount": 1977,
+      "startIso": "2018-11-27",
+      "endIso": "2026-11-27",
+      "duplicateTimestamps": 0,
+      "nonChronological": 0,
+      "badOhlcBars": 0,
+      "zeroVolumeBars": 2,
+      "gapCount": 2,
+      "extremeMoveFlags": 0,
+      "warnings": [
+        "NSE universe uses current constituent selection (survivorship bias disclosure); split/dividend adjustments rely on Yahoo adjclose.",
+        "2 calendar gaps detected (reported honestly, never forward-filled)."
+      ],
+      "clean": true
+    },
+    {
+      "symbol": "BTCUSDT_PERP_FUNDING",
+      "source": "binance_fapi",
+      "interval": "8h",
+      "barCount": 3285,
+      "startIso": "2023-11-30",
+      "endIso": "2026-11-29",
+      "duplicateTimestamps": 0,
+      "nonChronological": 0,
+      "badOhlcBars": 0,
+      "zeroVolumeBars": 0,
+      "gapCount": 0,
+      "extremeMoveFlags": 0,
+      "warnings": [
+        "Requires CEX perp custody; auto-deleveraging & basis blowout risks apply."
+      ],
+      "clean": true
+    }
+  ],
+  "findingsClosed": {
+    "F1": {
+      "status": "CLOSED",
+      "summary": "Default live desk strategy switched from tick scalping to S1 Daily TSMOM (20% max weight). Legacy tick/MM modes explicitly isolated as Experimental Sim-Only."
+    },
+    "F2": {
+      "status": "CLOSED",
+      "summary": "Persistent SQLite ledger (node:sqlite) tracks all sessions, hash-chained decisions, risk vetoes, fills, and bootstrap CIs across restarts."
+    },
+    "F3": {
+      "status": "CLOSED",
+      "summary": "Hardcoded online/factor weights zeroed; compositeAlpha suppressed whenever online OOS IC lower 95% <= 0; GBDT factor tearsheets enforce |RankIC|>=0.02 gate."
+    },
+    "F4": {
+      "status": "CLOSED",
+      "summary": "True purged + embargoed rolling walk-forward folds with mandatory next-bar open execution and Chan truncation invariance enforced by unit tests."
+    },
+    "F5": {
+      "status": "CLOSED",
+      "summary": "Removed ±0.01 queue fudge; added 40% pessimistic adverse-selection haircut mode; S6 study explicitly compares 0bp vs 1bp vs 1bp+40% haircut."
+    },
+    "F6": {
+      "status": "CLOSED",
+      "summary": "Default trade size reduced from 100% to 20% equity cap with Half-Kelly + worst-case leverage cap + B4 -2% daily / -10% manual-reset halts."
+    },
+    "F7": {
+      "status": "CLOSED",
+      "summary": "Backend Express API serves results/*.json and SQLite ledger; Verdict-first UI places gate verdicts, tearsheets, calibration, ACI, and bust risk on homepage."
+    },
+    "F8": {
+      "status": "CLOSED",
+      "summary": "Live ML & S1 TSMOM bars exclude unclosed forming candles; historical feeds enforce complete-bar truncation and integrity checks (A7)."
+    }
+  }
+}

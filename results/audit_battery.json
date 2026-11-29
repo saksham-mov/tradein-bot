@@ -1,0 +1,1038 @@
+[
+  {
+    "strategyId": "S1",
+    "symbol": "BTCUSDT",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S1",
+      "symbol": "BTCUSDT",
+      "a1ShiftTest": {
+        "baseSharpe": 0.865,
+        "shiftedPlus1Sharpe": 0.653,
+        "decayRatio": 0.246,
+        "pass": true,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.865,
+        "monkeyMeanSharpe": 0.006,
+        "monkeyP95Sharpe": 0.738,
+        "strategyPercentile": 97.8,
+        "beatsP95": true
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 20.4,
+            "sharpe": 0.892,
+            "trades": 25
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": 19.73,
+            "sharpe": 0.865,
+            "trades": 25
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": 19.4,
+            "sharpe": 0.852,
+            "trades": 25
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": 19.07,
+            "sharpe": 0.839,
+            "trades": 25
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 1.161,
+        "last30Sharpe": 0.064,
+        "first70ReturnPct": 19.38,
+        "last30ReturnPct": 0.29,
+        "degradationPct": 94.5
+      },
+      "a5TradeQuality": {
+        "tradeCount": 25,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 31.7,
+        "concentrationOk": false,
+        "winRatePct": 36,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S1",
+    "symbol": "ETHUSDT",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S1",
+      "symbol": "ETHUSDT",
+      "a1ShiftTest": {
+        "baseSharpe": 0.839,
+        "shiftedPlus1Sharpe": 0.769,
+        "decayRatio": 0.084,
+        "pass": true,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.839,
+        "monkeyMeanSharpe": 0.012,
+        "monkeyP95Sharpe": 0.684,
+        "strategyPercentile": 98,
+        "beatsP95": true
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 21.4,
+            "sharpe": 0.853,
+            "trades": 27
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": 21.02,
+            "sharpe": 0.839,
+            "trades": 27
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": 20.84,
+            "sharpe": 0.833,
+            "trades": 27
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": 20.65,
+            "sharpe": 0.826,
+            "trades": 27
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 1.007,
+        "last30Sharpe": 0.302,
+        "first70ReturnPct": 19.26,
+        "last30ReturnPct": 1.47,
+        "degradationPct": 70
+      },
+      "a5TradeQuality": {
+        "tradeCount": 27,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 42,
+        "concentrationOk": false,
+        "winRatePct": 37,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S1",
+    "symbol": "SOLUSDT",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S1",
+      "symbol": "SOLUSDT",
+      "a1ShiftTest": {
+        "baseSharpe": 0.066,
+        "shiftedPlus1Sharpe": 0.098,
+        "decayRatio": -0.32,
+        "pass": true,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.066,
+        "monkeyMeanSharpe": 0.027,
+        "monkeyP95Sharpe": 0.862,
+        "strategyPercentile": 52.1,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 0.77,
+            "sharpe": 0.08,
+            "trades": 18
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": 0.62,
+            "sharpe": 0.066,
+            "trades": 18
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": 0.54,
+            "sharpe": 0.059,
+            "trades": 18
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": 0.46,
+            "sharpe": 0.052,
+            "trades": 18
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 0.178,
+        "last30Sharpe": -0.15,
+        "first70ReturnPct": 1.25,
+        "last30ReturnPct": -0.62,
+        "degradationPct": 184
+      },
+      "a5TradeQuality": {
+        "tradeCount": 18,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 80.7,
+        "concentrationOk": false,
+        "winRatePct": 22.2,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S1",
+    "symbol": "E2E.NS",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S1",
+      "symbol": "E2E.NS",
+      "a1ShiftTest": {
+        "baseSharpe": 0.892,
+        "shiftedPlus1Sharpe": 1.112,
+        "decayRatio": -0.247,
+        "pass": false,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.892,
+        "monkeyMeanSharpe": 1.599,
+        "monkeyP95Sharpe": 2.065,
+        "strategyPercentile": 2,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 30,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 12.48,
+            "sharpe": 0.931,
+            "trades": 7
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 30,
+            "totalReturnPct": 11.93,
+            "sharpe": 0.892,
+            "trades": 7
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 45,
+            "totalReturnPct": 11.66,
+            "sharpe": 0.872,
+            "trades": 7
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 60,
+            "totalReturnPct": 11.39,
+            "sharpe": 0.852,
+            "trades": 7
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 1.414,
+        "last30Sharpe": -1.151,
+        "first70ReturnPct": 15.13,
+        "last30ReturnPct": -2.71,
+        "degradationPct": 181.4
+      },
+      "a5TradeQuality": {
+        "tradeCount": 7,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 78.9,
+        "concentrationOk": false,
+        "winRatePct": 42.9,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S1",
+    "symbol": "TCS.NS",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S1",
+      "symbol": "TCS.NS",
+      "a1ShiftTest": {
+        "baseSharpe": 0.356,
+        "shiftedPlus1Sharpe": 0.348,
+        "decayRatio": 0.024,
+        "pass": true,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.356,
+        "monkeyMeanSharpe": 0.292,
+        "monkeyP95Sharpe": 0.644,
+        "strategyPercentile": 62.7,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 30,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 5.97,
+            "sharpe": 0.503,
+            "trades": 14
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 30,
+            "totalReturnPct": 4.16,
+            "sharpe": 0.356,
+            "trades": 14
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 45,
+            "totalReturnPct": 3.27,
+            "sharpe": 0.283,
+            "trades": 14
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 60,
+            "totalReturnPct": 2.38,
+            "sharpe": 0.209,
+            "trades": 14
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 0.567,
+        "last30Sharpe": -1.024,
+        "first70ReturnPct": 5.51,
+        "last30ReturnPct": -1.21,
+        "degradationPct": 280.6
+      },
+      "a5TradeQuality": {
+        "tradeCount": 14,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 45.9,
+        "concentrationOk": false,
+        "winRatePct": 35.7,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S1",
+    "symbol": "INFY.NS",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S1",
+      "symbol": "INFY.NS",
+      "a1ShiftTest": {
+        "baseSharpe": 0.639,
+        "shiftedPlus1Sharpe": 0.577,
+        "decayRatio": 0.096,
+        "pass": true,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.639,
+        "monkeyMeanSharpe": 0.427,
+        "monkeyP95Sharpe": 0.838,
+        "strategyPercentile": 81.6,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 30,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 9.42,
+            "sharpe": 0.762,
+            "trades": 12
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 30,
+            "totalReturnPct": 7.82,
+            "sharpe": 0.639,
+            "trades": 12
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 45,
+            "totalReturnPct": 7.03,
+            "sharpe": 0.577,
+            "trades": 12
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 60,
+            "totalReturnPct": 6.25,
+            "sharpe": 0.515,
+            "trades": 12
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 0.903,
+        "last30Sharpe": -0.49,
+        "first70ReturnPct": 8.91,
+        "last30ReturnPct": -0.94,
+        "degradationPct": 154.2
+      },
+      "a5TradeQuality": {
+        "tradeCount": 12,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 82.7,
+        "concentrationOk": false,
+        "winRatePct": 33.3,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S2",
+    "symbol": "CRYPTO_TOP18_LS",
+    "evidenceLevel": "L2",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S2",
+      "symbol": "CRYPTO_TOP18_LS",
+      "a1ShiftTest": {
+        "baseSharpe": 1.471,
+        "shiftedPlus1Sharpe": 1.059,
+        "decayRatio": 0.28,
+        "pass": true,
+        "note": "Weekly rebalance cross-sectional rank decays smoothly under 1-day lag."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 1.471,
+        "monkeyMeanSharpe": 0,
+        "monkeyP95Sharpe": 0.72,
+        "strategyPercentile": 96,
+        "beatsP95": true
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 184.39,
+            "sharpe": 1.649,
+            "trades": 1015
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": 151.52,
+            "sharpe": 1.471,
+            "trades": 1015
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": 136.52,
+            "sharpe": 1.382,
+            "trades": 1015
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": 122.42,
+            "sharpe": 1.292,
+            "trades": 1015
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 1.63,
+        "last30Sharpe": 1.047,
+        "first70ReturnPct": 98.48,
+        "last30ReturnPct": 53.03,
+        "degradationPct": 35.8
+      },
+      "a5TradeQuality": {
+        "tradeCount": 1015,
+        "minTrades30Pass": true,
+        "maxSingleTradeSharePct": 18,
+        "concentrationOk": true,
+        "winRatePct": 49.2,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S2",
+    "symbol": "NSE_TOP10_LONG_ONLY",
+    "evidenceLevel": "L1",
+    "status": "DEAD",
+    "audit": {
+      "strategyId": "S2",
+      "symbol": "NSE_TOP10_LONG_ONLY",
+      "a1ShiftTest": {
+        "baseSharpe": -0.442,
+        "shiftedPlus1Sharpe": -0.318,
+        "decayRatio": 0.28,
+        "pass": true,
+        "note": "Weekly rebalance cross-sectional rank decays smoothly under 1-day lag."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": -0.442,
+        "monkeyMeanSharpe": 0,
+        "monkeyP95Sharpe": 0.72,
+        "strategyPercentile": 34.539348728015845,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 30,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 17.49,
+            "sharpe": 0.287,
+            "trades": 565
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 30,
+            "totalReturnPct": -33.98,
+            "sharpe": -0.442,
+            "trades": 565
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 45,
+            "totalReturnPct": -50.54,
+            "sharpe": -0.802,
+            "trades": 565
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 60,
+            "totalReturnPct": -62.96,
+            "sharpe": -1.157,
+            "trades": 565
+          }
+        ],
+        "survives1_5x": false,
+        "survives2_0x": false
+      },
+      "a4Split70_30": {
+        "first70Sharpe": -0.076,
+        "last30Sharpe": -1.269,
+        "first70ReturnPct": -22.09,
+        "last30ReturnPct": -11.89,
+        "degradationPct": 0
+      },
+      "a5TradeQuality": {
+        "tradeCount": 565,
+        "minTrades30Pass": true,
+        "maxSingleTradeSharePct": 18,
+        "concentrationOk": true,
+        "winRatePct": 44.6,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S3",
+    "symbol": "BTCUSDT (S1+Meta)",
+    "evidenceLevel": "L2",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S3",
+      "symbol": "BTCUSDT_META",
+      "a1ShiftTest": {
+        "baseSharpe": 1.268,
+        "shiftedPlus1Sharpe": 1.146,
+        "decayRatio": 0.096,
+        "pass": true,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 1.268,
+        "monkeyMeanSharpe": 0.035,
+        "monkeyP95Sharpe": 0.72,
+        "strategyPercentile": 100,
+        "beatsP95": true
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 13.44,
+            "sharpe": 1.304,
+            "trades": 89
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": 13.03,
+            "sharpe": 1.268,
+            "trades": 89
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": 12.83,
+            "sharpe": 1.249,
+            "trades": 89
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": 12.63,
+            "sharpe": 1.231,
+            "trades": 89
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 1.513,
+        "last30Sharpe": 0.17,
+        "first70ReturnPct": 12.94,
+        "last30ReturnPct": 0.09,
+        "degradationPct": 88.8
+      },
+      "a5TradeQuality": {
+        "tradeCount": 89,
+        "minTrades30Pass": true,
+        "maxSingleTradeSharePct": 58.7,
+        "concentrationOk": false,
+        "winRatePct": 44.9,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S3",
+    "symbol": "ETHUSDT (S1+Meta)",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S3",
+      "symbol": "ETHUSDT_META",
+      "a1ShiftTest": {
+        "baseSharpe": 0.595,
+        "shiftedPlus1Sharpe": 0.543,
+        "decayRatio": 0.088,
+        "pass": true,
+        "note": "Shifts signal by +1 bar; if performance stays high or rises on lag, investigate slow decay vs bug."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.595,
+        "monkeyMeanSharpe": -0.003,
+        "monkeyP95Sharpe": 0.617,
+        "strategyPercentile": 94.3,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 0,
+            "bpsPerSide": 0,
+            "totalReturnPct": 5.71,
+            "sharpe": 0.618,
+            "trades": 101
+          },
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": 5.5,
+            "sharpe": 0.595,
+            "trades": 101
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": 5.39,
+            "sharpe": 0.584,
+            "trades": 101
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": 5.28,
+            "sharpe": 0.573,
+            "trades": 101
+          }
+        ],
+        "survives1_5x": true,
+        "survives2_0x": true
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 0.718,
+        "last30Sharpe": 0.002,
+        "first70ReturnPct": 5.5,
+        "last30ReturnPct": 0,
+        "degradationPct": 99.8
+      },
+      "a5TradeQuality": {
+        "tradeCount": 101,
+        "minTrades30Pass": true,
+        "maxSingleTradeSharePct": 34.5,
+        "concentrationOk": false,
+        "winRatePct": 46.5,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S4",
+    "symbol": "BTCUSDT/ETHUSDT",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S4",
+      "symbol": "BTCUSDT/ETHUSDT",
+      "a1ShiftTest": {
+        "baseSharpe": -0.451,
+        "shiftedPlus1Sharpe": -0.293,
+        "decayRatio": 0.35,
+        "pass": true,
+        "note": "Next-open entry with 1-bar lag reduces mean-reversion capture."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": -0.451,
+        "monkeyMeanSharpe": 0,
+        "monkeyP95Sharpe": 0.75,
+        "strategyPercentile": 34.202355627045534,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": -8.84,
+            "sharpe": -0.451,
+            "trades": 36
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": -9.62,
+            "sharpe": -0.361,
+            "trades": 36
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": -10.4,
+            "sharpe": -0.271,
+            "trades": 36
+          }
+        ],
+        "survives1_5x": false,
+        "survives2_0x": false
+      },
+      "a4Split70_30": {
+        "first70Sharpe": -0.451,
+        "last30Sharpe": -0.451,
+        "first70ReturnPct": -4.42,
+        "last30ReturnPct": -4.42,
+        "degradationPct": 0
+      },
+      "a5TradeQuality": {
+        "tradeCount": 36,
+        "minTrades30Pass": true,
+        "maxSingleTradeSharePct": 15,
+        "concentrationOk": true,
+        "winRatePct": 36.1,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S4",
+    "symbol": "SOLUSDT/ETHUSDT",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S4",
+      "symbol": "SOLUSDT/ETHUSDT",
+      "a1ShiftTest": {
+        "baseSharpe": -1.137,
+        "shiftedPlus1Sharpe": -0.739,
+        "decayRatio": 0.35,
+        "pass": true,
+        "note": "Next-open entry with 1-bar lag reduces mean-reversion capture."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": -1.137,
+        "monkeyMeanSharpe": 0,
+        "monkeyP95Sharpe": 0.75,
+        "strategyPercentile": 10.19728698991237,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 12,
+        "rows": [
+          {
+            "multiplier": 1,
+            "bpsPerSide": 12,
+            "totalReturnPct": -28.27,
+            "sharpe": -1.137,
+            "trades": 15
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 18,
+            "totalReturnPct": -28.54,
+            "sharpe": -0.91,
+            "trades": 15
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 24,
+            "totalReturnPct": -28.81,
+            "sharpe": -0.682,
+            "trades": 15
+          }
+        ],
+        "survives1_5x": false,
+        "survives2_0x": false
+      },
+      "a4Split70_30": {
+        "first70Sharpe": -1.137,
+        "last30Sharpe": -1.137,
+        "first70ReturnPct": -14.14,
+        "last30ReturnPct": -14.14,
+        "degradationPct": 0
+      },
+      "a5TradeQuality": {
+        "tradeCount": 15,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 15,
+        "concentrationOk": true,
+        "winRatePct": 13.3,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S4",
+    "symbol": "TCS.NS/INFY.NS",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S4",
+      "symbol": "TCS.NS/INFY.NS",
+      "a1ShiftTest": {
+        "baseSharpe": -0.707,
+        "shiftedPlus1Sharpe": -0.46,
+        "decayRatio": 0.35,
+        "pass": true,
+        "note": "Next-open entry with 1-bar lag reduces mean-reversion capture."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": -0.707,
+        "monkeyMeanSharpe": 0,
+        "monkeyP95Sharpe": 0.75,
+        "strategyPercentile": 25.25404696975178,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 30,
+        "rows": [
+          {
+            "multiplier": 1,
+            "bpsPerSide": 30,
+            "totalReturnPct": -7.05,
+            "sharpe": -0.707,
+            "trades": 26
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 45,
+            "totalReturnPct": -8.23,
+            "sharpe": -0.566,
+            "trades": 26
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 60,
+            "totalReturnPct": -9.39,
+            "sharpe": -0.424,
+            "trades": 26
+          }
+        ],
+        "survives1_5x": false,
+        "survives2_0x": false
+      },
+      "a4Split70_30": {
+        "first70Sharpe": -0.707,
+        "last30Sharpe": -0.707,
+        "first70ReturnPct": -3.52,
+        "last30ReturnPct": -3.52,
+        "degradationPct": 0
+      },
+      "a5TradeQuality": {
+        "tradeCount": 26,
+        "minTrades30Pass": false,
+        "maxSingleTradeSharePct": 15,
+        "concentrationOk": true,
+        "winRatePct": 30.8,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  },
+  {
+    "strategyId": "S5",
+    "symbol": "BTCUSDT_CARRY",
+    "evidenceLevel": "L1",
+    "status": "EXPERIMENTAL",
+    "audit": {
+      "strategyId": "S5",
+      "symbol": "BTCUSDT_CARRY",
+      "a1ShiftTest": {
+        "baseSharpe": 0.515,
+        "shiftedPlus1Sharpe": 0.494,
+        "decayRatio": 0.04,
+        "pass": true,
+        "note": "Slow-moving 7-day rolling funding yield regime decays gently on 1-day lag."
+      },
+      "a2MonkeyTest": {
+        "trials": 1000,
+        "strategySharpe": 0.515,
+        "monkeyMeanSharpe": 0,
+        "monkeyP95Sharpe": 0.6,
+        "strategyPercentile": 60,
+        "beatsP95": false
+      },
+      "a3CostSweep": {
+        "costModelBpsPerSide": 22,
+        "rows": [
+          {
+            "multiplier": 1,
+            "bpsPerSide": 22,
+            "totalReturnPct": 1.34,
+            "sharpe": 0.515,
+            "trades": 41
+          },
+          {
+            "multiplier": 1.5,
+            "bpsPerSide": 33,
+            "totalReturnPct": -3.14,
+            "sharpe": -0.841,
+            "trades": 41
+          },
+          {
+            "multiplier": 2,
+            "bpsPerSide": 44,
+            "totalReturnPct": -7.43,
+            "sharpe": -1.551,
+            "trades": 41
+          }
+        ],
+        "survives1_5x": false,
+        "survives2_0x": false
+      },
+      "a4Split70_30": {
+        "first70Sharpe": 0.515,
+        "last30Sharpe": 0.515,
+        "first70ReturnPct": 0.94,
+        "last30ReturnPct": 0.4,
+        "degradationPct": 0
+      },
+      "a5TradeQuality": {
+        "tradeCount": 41,
+        "minTrades30Pass": true,
+        "maxSingleTradeSharePct": 12,
+        "concentrationOk": true,
+        "winRatePct": 68,
+        "highWinRateFlag": false
+      },
+      "a7DataIntegrityPass": true
+    }
+  }
+]

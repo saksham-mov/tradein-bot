@@ -1,8 +1,10 @@
 import type { ConnectionState, DashboardSnapshot, SimulatorConfig } from '../engine/types';
+import type { LedgerAggregateReport } from '../quant/types';
 
 interface ProfitSummaryCardProps {
   snapshot: DashboardSnapshot;
   config: SimulatorConfig;
+  ledger?: LedgerAggregateReport | null;
 }
 
 function fmtUsd(val: number | null, signed = false): string {
@@ -32,7 +34,7 @@ function getStatusDisplay(state: ConnectionState): { text: string; dotClass: str
   }
 }
 
-export function ProfitSummaryCard({ snapshot, config }: ProfitSummaryCardProps) {
+export function ProfitSummaryCard({ snapshot, config, ledger }: ProfitSummaryCardProps) {
   const startAmount = config.paperBudget;
   const pnl = snapshot.totalPnl;
   const returnPct = startAmount > 0 ? (pnl / startAmount) * 100 : 0;
@@ -62,7 +64,9 @@ export function ProfitSummaryCard({ snapshot, config }: ProfitSummaryCardProps) 
       className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
     >
       <div className="bg-white border border-slate-200 rounded-lg p-4">
-        <div className="text-xs font-medium text-slate-500">Money made (net P&amp;L)</div>
+        <div className="text-xs font-medium text-slate-500">
+          Session Sample P&amp;L (one sample — not a result)
+        </div>
         <div className="mt-1.5 flex items-baseline gap-2">
           <span
             data-testid="kpi-total-pnl"
@@ -82,7 +86,7 @@ export function ProfitSummaryCard({ snapshot, config }: ProfitSummaryCardProps) 
       </div>
 
       <div className="bg-white border border-slate-200 rounded-lg p-4">
-        <div className="text-xs font-medium text-slate-500">Current paper balance</div>
+        <div className="text-xs font-medium text-slate-500">Session Cash &amp; SQLite Aggregate</div>
         <div
           data-testid="kpi-marked-equity"
           className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900"
@@ -90,7 +94,9 @@ export function ProfitSummaryCard({ snapshot, config }: ProfitSummaryCardProps) 
           {fmtUsd(snapshot.markedEquity)}
         </div>
         <div className="mt-2 text-xs font-mono tabular-nums text-slate-600">
-          Started with {fmtUsd(startAmount)} · Cash {fmtUsd(snapshot.cash)}
+          {ledger
+            ? `Ledger $${ledger.markedEquityUsd.toFixed(2)} · L4 ${ledger.forwardDaysElapsed}/${ledger.l4RequiredDays}d`
+            : `Started with ${fmtUsd(startAmount)} · Cash ${fmtUsd(snapshot.cash)}`}
         </div>
       </div>
 

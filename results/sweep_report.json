@@ -1,0 +1,203 @@
+{
+  "strategyFamily": "S1_TSMOM_GRID",
+  "totalConfigsEvaluated": 120,
+  "cumulativeTrialsN": 164,
+  "cscvPbo": 0.504,
+  "pboPass": false,
+  "bestNaiveSharpe": 1.053,
+  "bestDsrProb": 0.9929,
+  "chanTruncationInvariantPass": true,
+  "paramBudgetCount": 4,
+  "dataPointsPerParam": 848,
+  "paramBudgetPass": true,
+  "topConfigs": [
+    {
+      "configId": "f30_s60_db10_v18",
+      "fastLb": 30,
+      "slowLb": 60,
+      "targetVol": 0.18,
+      "deadBand": 0.1,
+      "rebalDays": 7,
+      "oosSharpe": 1.053,
+      "totalReturnPct": 54.41,
+      "maxDdPct": 6.24,
+      "trades": 68
+    },
+    {
+      "configId": "f21_s180_db30_v12",
+      "fastLb": 21,
+      "slowLb": 180,
+      "targetVol": 0.12,
+      "deadBand": 0.3,
+      "rebalDays": 7,
+      "oosSharpe": 1.04,
+      "totalReturnPct": 28.67,
+      "maxDdPct": 3.23,
+      "trades": 23
+    },
+    {
+      "configId": "f21_s60_db10_v12",
+      "fastLb": 21,
+      "slowLb": 60,
+      "targetVol": 0.12,
+      "deadBand": 0.1,
+      "rebalDays": 7,
+      "oosSharpe": 1.022,
+      "totalReturnPct": 31.46,
+      "maxDdPct": 3.93,
+      "trades": 70
+    },
+    {
+      "configId": "f30_s60_db10_v12",
+      "fastLb": 30,
+      "slowLb": 60,
+      "targetVol": 0.12,
+      "deadBand": 0.1,
+      "rebalDays": 7,
+      "oosSharpe": 1.003,
+      "totalReturnPct": 32.12,
+      "maxDdPct": 4.46,
+      "trades": 64
+    },
+    {
+      "configId": "f21_s60_db20_v18",
+      "fastLb": 21,
+      "slowLb": 60,
+      "targetVol": 0.18,
+      "deadBand": 0.2,
+      "rebalDays": 7,
+      "oosSharpe": 0.992,
+      "totalReturnPct": 49.05,
+      "maxDdPct": 5.41,
+      "trades": 64
+    },
+    {
+      "configId": "f21_s90_db10_v12",
+      "fastLb": 21,
+      "slowLb": 90,
+      "targetVol": 0.12,
+      "deadBand": 0.1,
+      "rebalDays": 7,
+      "oosSharpe": 0.986,
+      "totalReturnPct": 28.83,
+      "maxDdPct": 3.42,
+      "trades": 58
+    },
+    {
+      "configId": "f30_s90_db20_v18",
+      "fastLb": 30,
+      "slowLb": 90,
+      "targetVol": 0.18,
+      "deadBand": 0.2,
+      "rebalDays": 7,
+      "oosSharpe": 0.984,
+      "totalReturnPct": 48.31,
+      "maxDdPct": 6.14,
+      "trades": 50
+    },
+    {
+      "configId": "f30_s60_db20_v12",
+      "fastLb": 30,
+      "slowLb": 60,
+      "targetVol": 0.12,
+      "deadBand": 0.2,
+      "rebalDays": 7,
+      "oosSharpe": 0.98,
+      "totalReturnPct": 31.45,
+      "maxDdPct": 5.51,
+      "trades": 48
+    }
+  ],
+  "heatmapCells": [
+    {
+      "fastLb": 7,
+      "deadBand": 0.1,
+      "sharpe": 0.872,
+      "dsrProb": 0.9684
+    },
+    {
+      "fastLb": 7,
+      "deadBand": 0.2,
+      "sharpe": 0.959,
+      "dsrProb": 0.9837
+    },
+    {
+      "fastLb": 7,
+      "deadBand": 0.3,
+      "sharpe": 0.91,
+      "dsrProb": 0.9767
+    },
+    {
+      "fastLb": 14,
+      "deadBand": 0.1,
+      "sharpe": 0.936,
+      "dsrProb": 0.9814
+    },
+    {
+      "fastLb": 14,
+      "deadBand": 0.2,
+      "sharpe": 0.875,
+      "dsrProb": 0.9694
+    },
+    {
+      "fastLb": 14,
+      "deadBand": 0.3,
+      "sharpe": 0.946,
+      "dsrProb": 0.9808
+    },
+    {
+      "fastLb": 21,
+      "deadBand": 0.1,
+      "sharpe": 1.022,
+      "dsrProb": 0.9909
+    },
+    {
+      "fastLb": 21,
+      "deadBand": 0.2,
+      "sharpe": 0.992,
+      "dsrProb": 0.988
+    },
+    {
+      "fastLb": 21,
+      "deadBand": 0.3,
+      "sharpe": 1.04,
+      "dsrProb": 0.9913
+    },
+    {
+      "fastLb": 30,
+      "deadBand": 0.1,
+      "sharpe": 1.053,
+      "dsrProb": 0.9929
+    },
+    {
+      "fastLb": 30,
+      "deadBand": 0.2,
+      "sharpe": 0.984,
+      "dsrProb": 0.986
+    },
+    {
+      "fastLb": 30,
+      "deadBand": 0.3,
+      "sharpe": 0.964,
+      "dsrProb": 0.9842
+    },
+    {
+      "fastLb": 45,
+      "deadBand": 0.1,
+      "sharpe": 0.842,
+      "dsrProb": 0.9607
+    },
+    {
+      "fastLb": 45,
+      "deadBand": 0.2,
+      "sharpe": 0.867,
+      "dsrProb": 0.9647
+    },
+    {
+      "fastLb": 45,
+      "deadBand": 0.3,
+      "sharpe": 0.959,
+      "dsrProb": 0.9817
+    }
+  ]
+}

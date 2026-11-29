@@ -1,6 +1,6 @@
 {
   "name": "BTC Paper Lab",
-  "description": "Live BTCUSDT market-data paper-trading simulator with Z-score mean-reversion controls, execution tape, and local latency telemetry.",
+  "description": "Systematic quantitative & microstructure paper-trading workbench for live Binance BTCUSDT streams in USD, with 10-year auto-ML validation, S1-S8 quantitative engines, and harsh anti-churn gates.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

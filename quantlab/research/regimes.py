@@ -152,3 +152,32 @@ class GaussianHMM2:
         absret = np.abs(X[:, 0])
         w0, w1 = (p[:, 0] * absret).sum(), (p[:, 1] * absret).sum()
         return 0 if w0 >= w1 else 1
+
+    def quiet_posterior(self, X: np.ndarray) -> tuple[np.ndarray, bool]:
+        """Return causal P(quiet | r_{1:t}) with degenerate-fit fallback (Part III honesty rule).
+
+        Falls back to inverse-vol quiet indicator if either state occupies <3% of the
+        sample or if state means collapse within 0.05 * pooled sigma.
+        """
+        X = np.asarray(X, float)
+        p = self.predict_proba(X)
+        occ = p.mean(axis=0)
+        pooled_sd = max(1e-12, float(np.std(X[:, 0])))
+        mean_diff = float(abs(self.mu[0, 0] - self.mu[1, 0])) if self.mu is not None else 0.0
+        var_ratio = (
+            max(self.var[0, 0], self.var[1, 0]) / max(1e-12, min(self.var[0, 0], self.var[1, 0]))
+            if self.var is not None else 1.0
+        )
+        degenerate = bool(min(occ) < 0.03 or (mean_diff < 0.05 * pooled_sd and var_ratio < 1.25))
+        if degenerate:
+            r = X[:, 0]
+            vols = np.array([
+                float(np.std(r[max(0, t - 23):t + 1])) if t >= 4 else pooled_sd
+                for t in range(len(r))
+            ])
+            med = float(np.median(vols))
+            return (vols <= med).astype(float), True
+        high_state = self.state_semantics(X)
+        quiet_state = 1 - high_state
+        return p[:, quiet_state], False
+

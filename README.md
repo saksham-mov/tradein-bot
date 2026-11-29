@@ -29,7 +29,25 @@ pip install -r requirements.txt
 requirements.txt pins: numpy, pandas, scipy, scikit-learn, statsmodels,
 lightgbm, arch, pyarrow, yfinance, requests, pytest.
 
-## Exact commands (reproduce everything)
+## Systematic Quant Web Workbench (Live USD Paper Desk)
+
+This workspace also ships a React + TypeScript live quantitative workbench (`src/`) connected to read-only Binance public WebSockets (`BTCUSDT` in USD) and 10-year historical auto-training:
+
+```bash
+# Run the systematic quant & simulator test suite
+npx --yes tsx --test src/engine/quantMath.test.ts src/engine/paperSimulator.test.ts src/engine/mlAndHft.test.ts
+
+# Start the live USD QuantLab X workbench on port 3000
+npm run dev
+```
+
+Engines included in `src/engine/`:
+- **Auto 10Y AI + Microstructure Hybrid (`hybrid`)**: Purged CV + isotonic-calibrated 10-year Random Forest / Boosted Stumps / Logistic model paired with live L2 microstructure.
+- **Vol-Targeted Momentum (`vol_mom`, S1)**: EWMA time-series momentum scaled to 10% target annualized volatility with a 2% floor.
+- **Avellaneda-Stoikov Market Maker (`mm`, S4)**: Reservation price `r(q)` and optimal half-spread `δ*` with 1.5x spread widening & ½ size above rolling VPIN P90.
+- **Microstructure L2 Alpha (`hft`, S5–S8) & OU-Gated Z-Score (`zscore`, S2)**: Cont-Kukanov-Stoikov OFI OLS (`λ`, `t`, `R²`), Kyle's `λ`, 100ms Hawkes burst gate, 2-state HMM `P(quiet)`, Ornstein-Uhlenbeck ADF stationarity gate, Quarter-Kelly sizing, and a 5% session drawdown circuit breaker.
+
+## Exact Python Research Commands (reproduce everything)
 
 ```bash
 # 1. Dual-market data: BTC 1h/1d/1m/funding + 6h of aggTrades + E2E daily/60m
@@ -44,22 +62,30 @@ python scripts/run_validation.py
 # 4. E2E NSE pipeline (calendar check, features, WF grid, INR backtests, gates)
 python scripts/run_e2e.py
 
-# 5. BTC microstructure is inside run_e2e.py stage 4; rerun alone via python -c if needed
+# 5. Live Binance order-book depth diff + trade collector (restart-safe, rotating UTC files)
+python scripts/collect_book.py --symbol btcusdt
+python scripts/collect_book.py --verify --out-dir data_store/raw/book_stream
 
-# 6. Full automated test suite (93 tests)
+# 6. Full automated Python tests (pytest or unittest)
 python -m pytest tests/ -v
+python3 -m unittest discover -s tests -v
 
 # 7. Benchmarks (run on BOTH machines; compare the JSONs)
 python scripts/benchmark.py --out results/benchmark_<hostname>.json
 
-# 8. Autonomous paper runner (Phase 9)
+# 8. Autonomous paper runner & drift / health checks (Phase 9)
 python -m quantlab.cli run-paper --market BTC --once   # single cycle (cron-friendly)
 python -m quantlab.cli run-paper --market BTC          # continuous, 24/7
 python -m quantlab.cli run-paper --market E2E          # NSE-session-aware
+python -m quantlab.cli drift-report                    # forward live vs backtest drift
+python -m quantlab.cli health-report                   # data coverage, gaps & staleness
 
-# 9. Health / status / incremental collection
+# 9. Status / incremental collection / supervisor templates in deploy/
 python -m quantlab.cli status
 python -m quantlab.cli collect
+# Supervisor units: deploy/com.quantlab.collect_book.plist (macOS),
+#   deploy/quantlab-collect-book.service (Linux systemd),
+#   deploy/windows_collect_book.ps1 (Windows Task Scheduler)
 
 # 10. Dashboard bundle (then open ui/index.html — no server needed)
 python scripts/build_ui_bundle.py
